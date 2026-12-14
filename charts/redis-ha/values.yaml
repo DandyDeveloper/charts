@@ -63,6 +63,14 @@ labels: {}
 # -- Custom labels for redis service
 serviceLabels: {}
 
+# -- ipFamilyPolicy for the headless and announce Services (e.g. SingleStack / PreferDualStack). Empty = cluster default.
+# Changing the primary IP family of an existing Service is rejected by the API server, so existing releases must delete and recreate those Services.
+ipFamilyPolicy: ""
+
+# -- ipFamilies for the headless and announce Services (e.g. ["IPv6"]). Empty = cluster default.
+# Also applied to announce Services made headless via `announceServices.headless`. Changing the primary IP family of an existing Service is rejected by the API server, so existing releases must delete and recreate those Services.
+ipFamilies: []
+
 ## Custom labels for the redis configmap
 configmap:
   # -- Custom labels for the redis configmap
