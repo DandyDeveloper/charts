@@ -488,6 +488,9 @@ spec:
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         livenessProbe: {{ .Values.splitBrainDetection.livenessProbe | toYaml | nindent 10 }}
         readinessProbe: {{ .Values.splitBrainDetection.readinessProbe | toYaml | nindent 10 }}
+        {{- with .Values.splitBrainDetection.startupProbe }}
+        startupProbe: {{ toYaml . | nindent 10 }}
+        {{- end }}
         resources: {{ toYaml .Values.splitBrainDetection.resources | nindent 10 }}
         command:
           - sh
