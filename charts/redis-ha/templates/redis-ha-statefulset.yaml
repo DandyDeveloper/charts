@@ -23,6 +23,16 @@ spec:
   serviceName: {{ template "redis-ha.fullname" . }}
   replicas: {{ .Values.replicas }}
   podManagementPolicy: {{ .Values.podManagementPolicy }}
+  {{- if and .Values.persistentVolumeClaimRetentionPolicy.enabled .Values.persistentVolume.enabled (semverCompare ">=1.27-0" .Capabilities.KubeVersion.Version) }}
+  {{- $whenDeleted := .Values.persistentVolumeClaimRetentionPolicy.whenDeleted | default "Retain" }}
+  {{- $whenScaled := .Values.persistentVolumeClaimRetentionPolicy.whenScaled | default "Retain" }}
+  {{- if not (and (has $whenDeleted (list "Retain" "Delete")) (has $whenScaled (list "Retain" "Delete"))) }}
+  {{- fail "persistentVolumeClaimRetentionPolicy.whenDeleted and .whenScaled must be Retain or Delete" }}
+  {{- end }}
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: {{ $whenDeleted | quote }}
+    whenScaled: {{ $whenScaled | quote }}
+  {{- end }}
   updateStrategy:
     type: {{ .Values.redis.updateStrategy.type }}
   {{- if .Values.redis.minReadySeconds }}

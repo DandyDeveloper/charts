@@ -107,6 +107,10 @@ The following table lists the configurable parameters of the Redis chart and the
 | `persistentVolume.labels` | Labels for the volume | object | `{}` |
 | `persistentVolume.size` | Persistent volume size | string | `"10Gi"` |
 | `persistentVolume.storageClass` | redis-ha data Persistent Volume Storage Class | string | `nil` |
+| `persistentVolumeClaimRetentionPolicy` | StatefulSet PVC retention policy. Requires Kubernetes 1.27+; ignored when `persistentVolume.enabled` is false. `Delete` removes the PVCs (data loss) on `helm uninstall` (whenDeleted) or scale-down (whenScaled). | object | `{"enabled":false,"whenDeleted":"Retain","whenScaled":"Retain"}` |
+| `persistentVolumeClaimRetentionPolicy.enabled` | Enable StatefulSet PersistentVolumeClaim retention policy | bool | `false` |
+| `persistentVolumeClaimRetentionPolicy.whenDeleted` | PVC retention when the StatefulSet is deleted (`helm uninstall`). Allowed values: Retain, Delete (data loss) | string | `"Retain"` |
+| `persistentVolumeClaimRetentionPolicy.whenScaled` | PVC retention when the StatefulSet is scaled down. Allowed values: Retain, Delete (data loss) | string | `"Retain"` |
 | `podDisruptionBudget` | Pod Disruption Budget rules | object | `{}` |
 | `podManagementPolicy` | The statefulset pod management policy | string | `"OrderedReady"` |
 | `priorityClassName` | Kubernetes priorityClass name for the redis-ha-server pod | string | `""` |
