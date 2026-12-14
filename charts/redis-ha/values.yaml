@@ -52,6 +52,11 @@ ro_replicas: ""
 # -- Kubernetes priorityClass name for the redis-ha-server pod
 priorityClassName: ""
 
+# Per-pod announce Services
+announceServices:
+  # -- Make the per-pod announce Services headless (`clusterIP: None`) so announce names resolve straight to pod IPs instead of going through kube-proxy. Switching an existing release requires deleting the announce Services first, as `clusterIP` is immutable.
+  headless: false
+
 # -- Custom labels for the redis pod
 labels: {}
 

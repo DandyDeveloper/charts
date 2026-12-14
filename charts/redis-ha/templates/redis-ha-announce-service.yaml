@@ -25,7 +25,11 @@ spec:
 {{- if (semverCompare ">=1.11-0" $.Capabilities.KubeVersion.Version) }}
   publishNotReadyAddresses: true
 {{- end }}
+  {{- if $root.Values.announceServices.headless }}
+  clusterIP: None
+  {{- else }}
   type: ClusterIP
+  {{- end }}
   ports:
   {{- if ne (int $root.Values.redis.port) 0 }}
   - name: tcp-server
