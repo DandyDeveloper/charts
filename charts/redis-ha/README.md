@@ -65,6 +65,7 @@ The following table lists the configurable parameters of the Redis chart and the
 |-----|------|---------|-------------|
 | `additionalAffinities` | Additional affinities to add to the Redis server pods. # Ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#affinity-and-anti-affinity | object | `{}` |
 | `affinity` | Override all other affinity settings for the Redis server pods with a string. | string | `""` |
+| `announceServices.headless` | Make the per-pod announce Services headless (`clusterIP: None`) so announce names resolve straight to pod IPs instead of going through kube-proxy. Switching an existing release requires deleting the announce Services first, as `clusterIP` is immutable. | bool | `false` |
 | `auth` | Configures redis with AUTH (requirepass & masterauth conf params) | bool | `false` |
 | `authKey` | Defines the key holding the redis password in existing secret. | string | `"auth"` |
 | `authSecretAnnotations` | Annotations for auth secret | object | `{}` |
@@ -88,7 +89,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `hostPath.path` | Use this path on the host for data storage. path is evaluated as template so placeholders are replaced | string | `""` |
 | `image.pullPolicy` | Redis image pull policy | string | `"IfNotPresent"` |
 | `image.repository` | Redis image repository | string | `"public.ecr.aws/docker/library/redis"` |
-| `image.tag` | Redis image tag | string | `"8.8.0-alpine"` |
+| `image.tag` | Redis image tag | string | `"8.8.2-alpine"` |
 | `imagePullSecrets` | Reference to one or more secrets to be used when pulling redis images | list | `[]` |
 | `init.resources` | Extra init resources | object | `{}` |
 | `labels` | Custom labels for the redis pod | object | `{}` |
@@ -125,10 +126,11 @@ The following table lists the configurable parameters of the Redis chart and the
 | `redis.envFrom` | Load environment variables from ConfigMap/Secret | list | `[]` |
 | `redis.extraVolumeMounts` | additional volumeMounts for Redis container | list | `[]` |
 | `redis.lifecycle` | Container Lifecycle Hooks for redis container Ref: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/ | object | see values.yaml |
-| `redis.livenessProbe` | Liveness probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
+| `redis.livenessProbe` | Liveness probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"override":{},"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
 | `redis.livenessProbe.enabled` | Enable the Liveness Probe | bool | `true` |
 | `redis.livenessProbe.failureThreshold` | Failure threshold for liveness probe | int | `5` |
 | `redis.livenessProbe.initialDelaySeconds` | Initial delay in seconds for liveness probe | int | `30` |
+| `redis.livenessProbe.override` | Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `redis.livenessProbe.periodSeconds` | Period in seconds after which liveness probe will be repeated | int | `15` |
 | `redis.livenessProbe.successThreshold` | Success threshold for liveness probe | int | `1` |
 | `redis.livenessProbe.timeoutSeconds` | Timeout seconds for liveness probe | int | `15` |
@@ -136,18 +138,20 @@ The following table lists the configurable parameters of the Redis chart and the
 | `redis.minReadySeconds` | Configure the 'minReadySeconds' parameter to StatefulSet ref: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#minreadyseconds | int | `0` |
 | `redis.podAnnotations` | Annotations to be added to the redis statefulset pods | object | `{}` |
 | `redis.port` | Port to access the redis service | int | `6379` |
-| `redis.readinessProbe` | Readiness probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
+| `redis.readinessProbe` | Readiness probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"override":{},"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
 | `redis.readinessProbe.enabled` | Enable the Readiness Probe | bool | `true` |
 | `redis.readinessProbe.failureThreshold` | Failure threshold for readiness probe | int | `5` |
 | `redis.readinessProbe.initialDelaySeconds` | Initial delay in seconds for readiness probe | int | `30` |
+| `redis.readinessProbe.override` | Replaces the whole readiness probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `redis.readinessProbe.periodSeconds` | Period in seconds after which readiness probe will be repeated | int | `15` |
 | `redis.readinessProbe.successThreshold` | Success threshold for readiness probe | int | `1` |
 | `redis.readinessProbe.timeoutSeconds` | Timeout seconds for readiness probe | int | `15` |
 | `redis.resources` | CPU/Memory for master/slave nodes resource requests/limits | object | `{}` |
-| `redis.startupProbe` | Startup probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
+| `redis.startupProbe` | Startup probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"override":{},"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
 | `redis.startupProbe.enabled` | Enable Startup Probe | bool | `true` |
 | `redis.startupProbe.failureThreshold` | Failure threshold for startup probe | int | `5` |
 | `redis.startupProbe.initialDelaySeconds` | Initial delay in seconds for startup probe | int | `30` |
+| `redis.startupProbe.override` | Replaces the whole startup probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `redis.startupProbe.periodSeconds` | Period in seconds after which startup probe will be repeated | int | `15` |
 | `redis.startupProbe.successThreshold` | Success threshold for startup probe | int | `1` |
 | `redis.startupProbe.timeoutSeconds` | Timeout seconds for startup probe | int | `15` |
@@ -175,8 +179,11 @@ The following table lists the configurable parameters of the Redis chart and the
 | `serviceAccount.name` | The name of the ServiceAccount to use. If not set and create is true, a name is generated using the redis-ha.fullname template | string | `""` |
 | `serviceLabels` | Custom labels for redis service | object | `{}` |
 | `splitBrainDetection.interval` | Interval between redis sentinel and server split brain checks (in seconds) | int | `60` |
+| `splitBrainDetection.livenessProbe` | Liveness probe for the split-brain-fix container. Rendered as-is, so any Kubernetes probe fields are accepted | object | `{"exec":{"command":["cat","/readonly-config/redis.conf"]},"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
+| `splitBrainDetection.readinessProbe` | Readiness probe for the split-brain-fix container. Rendered as-is, so any Kubernetes probe fields are accepted | object | `{"exec":{"command":["sh","-c","test -d /proc/1"]},"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
 | `splitBrainDetection.resources` | splitBrainDetection resources | object | `{}` |
 | `splitBrainDetection.retryInterval` |  | int | `10` |
+| `splitBrainDetection.startupProbe` | Startup probe for the split-brain-fix container. Rendered as-is; no probe is set when empty | object | `{}` |
 | `sysctlImage.command` | sysctlImage command to execute | list | `[]` |
 | `sysctlImage.enabled` | Enable an init container to modify Kernel settings | bool | `false` |
 | `sysctlImage.mountHostSys` | Mount the host `/sys` folder to `/host-sys` | bool | `false` |
@@ -191,6 +198,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `tls.keyFile` | Name of key file | string | `"redis.key"` |
 | `tolerations` |  | list | `[]` |
 | `topologySpreadConstraints.enabled` | Enable topology spread constraints | bool | `false` |
+| `topologySpreadConstraints.matchLabelKeys` | Pod label keys whose values are matched against the incoming pod, e.g. `[pod-template-hash, controller-revision-hash]` to spread each revision independently during rollouts. Keys the pod does not carry are ignored; requires Kubernetes 1.25+ (on by default from 1.27) | list | `[]` |
 | `topologySpreadConstraints.maxSkew` | Max skew of pods tolerated | string | `""` |
 | `topologySpreadConstraints.topologyKey` | Topology key for spread constraints | string | `""` |
 | `topologySpreadConstraints.whenUnsatisfiable` | Enforcement policy, hard or soft | string | `""` |
@@ -212,6 +220,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `sentinel.livenessProbe.enabled` |  | bool | `true` |
 | `sentinel.livenessProbe.failureThreshold` | Failure threshold for liveness probe | int | `5` |
 | `sentinel.livenessProbe.initialDelaySeconds` | Initial delay in seconds for liveness probe | int | `30` |
+| `sentinel.livenessProbe.override` | Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `sentinel.livenessProbe.periodSeconds` | Period in seconds after which liveness probe will be repeated | int | `15` |
 | `sentinel.livenessProbe.successThreshold` | Success threshold for liveness probe | int | `1` |
 | `sentinel.livenessProbe.timeoutSeconds` | Timeout seconds for liveness probe | int | `15` |
@@ -223,14 +232,16 @@ The following table lists the configurable parameters of the Redis chart and the
 | `sentinel.readinessProbe.enabled` |  | bool | `true` |
 | `sentinel.readinessProbe.failureThreshold` | Failure threshold for readiness probe | int | `5` |
 | `sentinel.readinessProbe.initialDelaySeconds` | Initial delay in seconds for readiness probe | int | `30` |
+| `sentinel.readinessProbe.override` | Replaces the whole readiness probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `sentinel.readinessProbe.periodSeconds` | Period in seconds after which readiness probe will be repeated | int | `15` |
 | `sentinel.readinessProbe.successThreshold` | Success threshold for readiness probe | int | `3` |
 | `sentinel.readinessProbe.timeoutSeconds` | Timeout seconds for readiness probe | int | `15` |
 | `sentinel.resources` | CPU/Memory for sentinel node resource requests/limits | object | `{}` |
-| `sentinel.startupProbe` | Startup probe parameters for redis container | object | `{"enabled":true,"failureThreshold":3,"initialDelaySeconds":5,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":15}` |
+| `sentinel.startupProbe` | Startup probe parameters for redis container | object | `{"enabled":true,"failureThreshold":3,"initialDelaySeconds":5,"override":{},"periodSeconds":10,"successThreshold":1,"timeoutSeconds":15}` |
 | `sentinel.startupProbe.enabled` | Enable Startup Probe | bool | `true` |
 | `sentinel.startupProbe.failureThreshold` | Failure threshold for startup probe | int | `3` |
 | `sentinel.startupProbe.initialDelaySeconds` | Initial delay in seconds for startup probe | int | `5` |
+| `sentinel.startupProbe.override` | Replaces the whole startup probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `sentinel.startupProbe.periodSeconds` | Period in seconds after which startup probe will be repeated | int | `10` |
 | `sentinel.startupProbe.successThreshold` | Success threshold for startup probe | int | `1` |
 | `sentinel.startupProbe.timeoutSeconds` | Timeout seconds for startup probe | int | `15` |
@@ -246,6 +257,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `haproxy.additionalPorts` | Additional ports to expose on HAProxy service and deployment. Each port should have a name, containerPort, and optionally servicePort (defaults to containerPort) | list | `[]` |
 | `haproxy.affinity` | Override all other affinity settings for the haproxy pods with a string. | string | `""` |
 | `haproxy.annotations` | HAProxy template annotations | object | `{}` |
+| `haproxy.backendMaxConn` | Max concurrent connections HAProxy opens to each Redis server (`maxconn` on the backend `server` lines). Empty means unlimited. Keep it below `redis.config.maxclients` minus the connections used by Sentinel, replication, probes, health checks and the exporter. | string | `""` |
 | `haproxy.checkFall` | haproxy.cfg `check fall` setting | int | `1` |
 | `haproxy.checkInterval` | haproxy.cfg `check inter` setting | string | `"1s"` |
 | `haproxy.containerPort` | Modify HAProxy deployment container port | int | `6379` |
@@ -260,7 +272,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `haproxy.hardAntiAffinity` | Whether the haproxy pods should be forced to run on separate nodes. | bool | `true` |
 | `haproxy.image.pullPolicy` | HAProxy Image PullPolicy | string | `"IfNotPresent"` |
 | `haproxy.image.repository` | HAProxy Image Repository | string | `"public.ecr.aws/docker/library/haproxy"` |
-| `haproxy.image.tag` | HAProxy Image Tag | string | `"3.0.8-alpine"` |
+| `haproxy.image.tag` | HAProxy Image Tag | string | `"3.5.0-alpine"` |
 | `haproxy.imagePullSecrets` | Reference to one or more secrets to be used when pulling images ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/ | list | `[]` |
 | `haproxy.init.resources` | Extra init resources | object | `{}` |
 | `haproxy.labels` | Custom labels for the haproxy pod | object | `{}` |
@@ -308,6 +320,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `haproxy.timeout.check` | haproxy.cfg `timeout check` setting | string | `"2s"` |
 | `haproxy.timeout.client` | haproxy.cfg `timeout client` setting | string | `"330s"` |
 | `haproxy.timeout.connect` | haproxy.cfg `timeout connect` setting | string | `"4s"` |
+| `haproxy.timeout.queue` | haproxy.cfg `timeout queue` setting, applies once `backendMaxConn` is reached. Unset uses `timeout connect`. | string | `""` |
 | `haproxy.timeout.server` | haproxy.cfg `timeout server` setting | string | `"330s"` |
 | `haproxy.timeout.tunnel` | haproxy.cfg `timeout tunnel` setting | string | `"1h"` |
 | `haproxy.tls` | Enable TLS termination on HAproxy, This will create a volume mount | object | `{"certMountPath":"/tmp/","enabled":false,"keyName":null,"secretName":""}` |
