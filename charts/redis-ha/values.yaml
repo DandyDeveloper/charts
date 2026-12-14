@@ -303,6 +303,15 @@ haproxy:
   # customConfig: |-
     # Define configuration here
 
+  ## Global HAProxy configuration section. This is inserted before the 'defaults' section.
+  ## Use this to configure global HAProxy settings like logging, performance tuning, etc.
+  # -- (string) Inserted verbatim before `defaults REDIS`; must include its own `global` line.
+  # Ignored when `haproxy.customConfig` is set.
+  globalConfig: ~
+  # globalConfig: |-
+  #   global
+  #     nbthread 2
+
   ## Place any additional configuration section to add to the default config-haproxy.cfg
   # -- (string) Allows to place any additional configuration section to add to the default config-haproxy.cfg
   extraConfig: ~
