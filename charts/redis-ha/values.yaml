@@ -948,15 +948,14 @@ persistentVolume:
   # -- Labels for the volume
   labels: {}
 
-# -- Configure whether PersistentVolumeClaims created by the StatefulSet are
-# retained or deleted when the StatefulSet is deleted or scaled down.
-# Requires Kubernetes support for StatefulSet PersistentVolumeClaim retention.
+# -- StatefulSet PVC retention policy. Requires Kubernetes 1.27+; ignored when `persistentVolume.enabled` is false.
+# `Delete` removes the PVCs (data loss) on `helm uninstall` (whenDeleted) or scale-down (whenScaled).
 persistentVolumeClaimRetentionPolicy:
   # -- Enable StatefulSet PersistentVolumeClaim retention policy
   enabled: false
-  # -- PVC retention behavior when the StatefulSet is deleted. Allowed values: Retain, Delete
+  # -- PVC retention when the StatefulSet is deleted (`helm uninstall`). Allowed values: Retain, Delete (data loss)
   whenDeleted: Retain
-  # -- PVC retention behavior when the StatefulSet is scaled down. Allowed values: Retain, Delete
+  # -- PVC retention when the StatefulSet is scaled down. Allowed values: Retain, Delete (data loss)
   whenScaled: Retain
 
 init:
