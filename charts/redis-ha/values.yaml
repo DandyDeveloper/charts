@@ -437,6 +437,8 @@ redis:
     successThreshold: 1
     # -- Failure threshold for liveness probe
     failureThreshold: 5
+    # -- Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Readiness probe parameters for redis container
   readinessProbe:
@@ -452,6 +454,8 @@ redis:
     successThreshold: 1
     # -- Failure threshold for readiness probe
     failureThreshold: 5
+    # -- Replaces the whole readiness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Startup probe parameters for redis container
   startupProbe:
@@ -467,6 +471,8 @@ redis:
     successThreshold: 1
     # -- Failure threshold for startup probe
     failureThreshold: 5
+    # -- Replaces the whole startup probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Array with commands to disable
   disableCommands:
@@ -593,6 +599,8 @@ sentinel:
     successThreshold: 1
     # -- Failure threshold for liveness probe
     failureThreshold: 5
+    # -- Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # readiness probe parameters for sentinel container
   readinessProbe:
@@ -607,6 +615,8 @@ sentinel:
     successThreshold: 3
     # -- Failure threshold for readiness probe
     failureThreshold: 5
+    # -- Replaces the whole readiness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Startup probe parameters for redis container
   startupProbe:
@@ -622,6 +632,8 @@ sentinel:
     successThreshold: 1
     # -- Failure threshold for startup probe
     failureThreshold: 3
+    # -- Replaces the whole startup probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Minimum number of nodes expected to be live.
   quorum: 2
@@ -1091,7 +1103,7 @@ splitBrainDetection:
   retryInterval: 10
   # -- splitBrainDetection resources
   resources: {}
-  # liveness probe parameters for split brain container
+  # -- Liveness probe for the split-brain-fix container. Rendered as-is, so any Kubernetes probe fields are accepted
   livenessProbe:
     # -- Initial delay in seconds for liveness probe
     initialDelaySeconds: 30
@@ -1108,7 +1120,7 @@ splitBrainDetection:
         - cat
         - /readonly-config/redis.conf
 
-  # readiness probe parameters for split brain container
+  # -- Readiness probe for the split-brain-fix container. Rendered as-is, so any Kubernetes probe fields are accepted
   readinessProbe:
     # -- Initial delay in seconds for readiness probe
     initialDelaySeconds: 30
@@ -1125,3 +1137,6 @@ splitBrainDetection:
         - sh
         - -c
         - test -d /proc/1
+
+  # -- Startup probe for the split-brain-fix container. Rendered as-is; no probe is set when empty
+  startupProbe: {}
