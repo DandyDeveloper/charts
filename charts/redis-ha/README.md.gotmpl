@@ -180,6 +180,10 @@ Risk is limited because announce-service is using `publishNotReadyAddresses: tru
 
 PodDisruptionBudgets are not configured by default, you may need to set the `haproxy.podDisruptionBudget` parameter in values.yaml to enable it.
 
+### Dual-stack and IPv6-primary clusters
+
+On dual-stack or IPv6-primary clusters, setting `sentinel.resolveHostnames: true` and `sentinel.announceHostnames: true` is recommended: HAProxy backend server lines then use the announce Service FQDNs and Sentinel announces hostnames instead of start-time resolved IPs. To run the Services IPv6-primary, additionally set `ipFamilies`/`ipFamilyPolicy` (headless and announce Services) and `haproxy.service.ipFamilies`/`haproxy.service.ipFamilyPolicy`. Changing a Service's family is rejected in place by admission, so conversion requires delete+recreate (letting Helm/Argo CD own the recreate is exactly why these values exist).
+
 ## Network policies
 
 If `networkPolicy.enabled` is set to `true`, then a `NetworkPolicy` resource is created with default rules to allow inter-Redis and Sentinel connectivity.

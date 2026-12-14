@@ -92,8 +92,8 @@ The following table lists the configurable parameters of the Redis chart and the
 | `image.tag` | Redis image tag | string | `"8.8.2-alpine"` |
 | `imagePullSecrets` | Reference to one or more secrets to be used when pulling redis images | list | `[]` |
 | `init.resources` | Extra init resources | object | `{}` |
-| `ipFamilies` | ipFamilies for the headless and announce Services (e.g. ["IPv6"]). Empty = cluster default. | list | `[]` |
-| `ipFamilyPolicy` | ipFamilyPolicy for the headless and announce Services (e.g. SingleStack / PreferDualStack). Empty = cluster default. | string | `""` |
+| `ipFamilies` | ipFamilies for the headless and announce Services (e.g. ["IPv6"]). Empty = cluster default. Also applied to announce Services made headless via `announceServices.headless`. Changing the primary IP family of an existing Service is rejected by the API server, so existing releases must delete and recreate those Services. | list | `[]` |
+| `ipFamilyPolicy` | ipFamilyPolicy for the headless and announce Services (e.g. SingleStack / PreferDualStack). Empty = cluster default. Changing the primary IP family of an existing Service is rejected by the API server, so existing releases must delete and recreate those Services. | string | `""` |
 | `labels` | Custom labels for the redis pod | object | `{}` |
 | `nameOverride` | Name override for Redis HA resources | string | `""` |
 | `networkPolicy.annotations` | Annotations for NetworkPolicy | object | `{}` |
