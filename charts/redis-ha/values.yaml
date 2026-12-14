@@ -256,6 +256,11 @@ haproxy:
     check: 2s
     # -- haproxy.cfg `timeout tunnel` setting
     tunnel: 1h
+    # -- haproxy.cfg `timeout queue` setting, applies once `backendMaxConn` is reached. Unset uses `timeout connect`.
+    queue: ""
+  # -- Max concurrent connections HAProxy opens to each Redis server (`maxconn` on the backend `server` lines). Empty means unlimited.
+  # Keep it below `redis.config.maxclients` minus the connections used by Sentinel, replication, probes, health checks and the exporter.
+  backendMaxConn: ""
   # -- haproxy.cfg `check inter` setting
   checkInterval: 1s
   # -- haproxy.cfg `check fall` setting
