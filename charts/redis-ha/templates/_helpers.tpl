@@ -165,7 +165,11 @@ It also names the hostPath/emptyDir volume when persistentVolume.enabled is fals
 so the mounts resolve regardless of the backing store.
 */}}
 {{- define "redis-ha.dataVolumeName" -}}
-{{- default "data" .Values.dataVolumeOverride | trunc 63 | trimSuffix "-" -}}
+{{- $name := default "data" .Values.dataVolumeOverride | trimSuffix "-" -}}
+{{- if gt (len $name) 63 -}}
+{{- fail (printf "dataVolumeOverride %q is %d characters; volume names are limited to 63" $name (len $name)) -}}
+{{- end -}}
+{{- $name -}}
 {{- end -}}
 
 {{/*
@@ -178,7 +182,14 @@ value has to appear in more than one place or the cluster breaks:
   2. The per-pod announce Services, whose "statefulset.kubernetes.io/pod-name"
      selector must equal <statefulSetName>-<ordinal> to target the right pod. If it
      drifts from the StatefulSet name, those Services select nothing.
+
+Rendering fails past 52 characters rather than truncating, since a truncated name
+would silently differ from the one an existing release already uses.
 */}}
 {{- define "redis-ha.statefulSetName" -}}
-{{- printf "%s-%s" (include "redis-ha.fullname" .) .Values.statefulSetSuffix | trunc 63 | trimSuffix "-" -}}
+{{- $name := printf "%s-%s" (include "redis-ha.fullname" .) .Values.statefulSetSuffix | trimSuffix "-" -}}
+{{- if gt (len $name) 52 -}}
+{{- fail (printf "StatefulSet name %q is %d characters; the limit is 52 because the controller-revision-hash pod label (name plus hash) must fit in 63. Shorten fullnameOverride or statefulSetSuffix." $name (len $name)) -}}
+{{- end -}}
+{{- $name -}}
 {{- end -}}
