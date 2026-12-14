@@ -142,7 +142,7 @@ haproxy:
     # -- HAProxy Image Repository
     repository: public.ecr.aws/docker/library/haproxy
     # -- HAProxy Image Tag
-    tag: 3.3.10-alpine
+    tag: 3.5.0-alpine
     # -- HAProxy Image PullPolicy
     pullPolicy: IfNotPresent
 
