@@ -14,7 +14,7 @@ image:
   # -- Redis image repository
   repository: public.ecr.aws/docker/library/redis
   # -- Redis image tag
-  tag: 8.8.0-alpine
+  tag: 8.8.2-alpine
   # -- Redis image pull policy
   pullPolicy: IfNotPresent
 
@@ -51,6 +51,11 @@ ro_replicas: ""
 
 # -- Kubernetes priorityClass name for the redis-ha-server pod
 priorityClassName: ""
+
+# Per-pod announce Services
+announceServices:
+  # -- Make the per-pod announce Services headless (`clusterIP: None`) so announce names resolve straight to pod IPs instead of going through kube-proxy. Switching an existing release requires deleting the announce Services first, as `clusterIP` is immutable.
+  headless: false
 
 # -- Custom labels for the redis pod
 labels: {}
@@ -137,7 +142,7 @@ haproxy:
     # -- HAProxy Image Repository
     repository: public.ecr.aws/docker/library/haproxy
     # -- HAProxy Image Tag
-    tag: 3.3.10-alpine
+    tag: 3.5.0-alpine
     # -- HAProxy Image PullPolicy
     pullPolicy: IfNotPresent
 
@@ -256,6 +261,11 @@ haproxy:
     check: 2s
     # -- haproxy.cfg `timeout tunnel` setting
     tunnel: 1h
+    # -- haproxy.cfg `timeout queue` setting, applies once `backendMaxConn` is reached. Unset uses `timeout connect`.
+    queue: ""
+  # -- Max concurrent connections HAProxy opens to each Redis server (`maxconn` on the backend `server` lines). Empty means unlimited.
+  # Keep it below `redis.config.maxclients` minus the connections used by Sentinel, replication, probes, health checks and the exporter.
+  backendMaxConn: ""
   # -- haproxy.cfg `check inter` setting
   checkInterval: 1s
   # -- haproxy.cfg `check fall` setting
@@ -292,6 +302,15 @@ haproxy:
   customConfig: ~
   # customConfig: |-
     # Define configuration here
+
+  ## Global HAProxy configuration section. This is inserted before the 'defaults' section.
+  ## Use this to configure global HAProxy settings like logging, performance tuning, etc.
+  # -- (string) Inserted verbatim before `defaults REDIS`; must include its own `global` line.
+  # Ignored when `haproxy.customConfig` is set.
+  globalConfig: ~
+  # globalConfig: |-
+  #   global
+  #     nbthread 2
 
   ## Place any additional configuration section to add to the default config-haproxy.cfg
   # -- (string) Allows to place any additional configuration section to add to the default config-haproxy.cfg
@@ -427,6 +446,8 @@ redis:
     successThreshold: 1
     # -- Failure threshold for liveness probe
     failureThreshold: 5
+    # -- Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Readiness probe parameters for redis container
   readinessProbe:
@@ -442,6 +463,8 @@ redis:
     successThreshold: 1
     # -- Failure threshold for readiness probe
     failureThreshold: 5
+    # -- Replaces the whole readiness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Startup probe parameters for redis container
   startupProbe:
@@ -457,6 +480,8 @@ redis:
     successThreshold: 1
     # -- Failure threshold for startup probe
     failureThreshold: 5
+    # -- Replaces the whole startup probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Array with commands to disable
   disableCommands:
@@ -583,6 +608,8 @@ sentinel:
     successThreshold: 1
     # -- Failure threshold for liveness probe
     failureThreshold: 5
+    # -- Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # readiness probe parameters for sentinel container
   readinessProbe:
@@ -597,6 +624,8 @@ sentinel:
     successThreshold: 3
     # -- Failure threshold for readiness probe
     failureThreshold: 5
+    # -- Replaces the whole readiness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Startup probe parameters for redis container
   startupProbe:
@@ -612,6 +641,8 @@ sentinel:
     successThreshold: 1
     # -- Failure threshold for startup probe
     failureThreshold: 3
+    # -- Replaces the whole startup probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Minimum number of nodes expected to be live.
   quorum: 2
@@ -736,6 +767,8 @@ affinity: |
 topologySpreadConstraints:
   # -- Enable topology spread constraints
   enabled: false
+  # -- Pod label keys whose values are matched against the incoming pod, e.g. `[pod-template-hash, controller-revision-hash]` to spread each revision independently during rollouts. Keys the pod does not carry are ignored; requires Kubernetes 1.25+ (on by default from 1.27)
+  matchLabelKeys: []
   # -- Max skew of pods tolerated
   maxSkew: ""
   # -- Topology key for spread constraints
@@ -1091,7 +1124,7 @@ splitBrainDetection:
   retryInterval: 10
   # -- splitBrainDetection resources
   resources: {}
-  # liveness probe parameters for split brain container
+  # -- Liveness probe for the split-brain-fix container. Rendered as-is, so any Kubernetes probe fields are accepted
   livenessProbe:
     # -- Initial delay in seconds for liveness probe
     initialDelaySeconds: 30
@@ -1108,7 +1141,7 @@ splitBrainDetection:
         - cat
         - /readonly-config/redis.conf
 
-  # readiness probe parameters for split brain container
+  # -- Readiness probe for the split-brain-fix container. Rendered as-is, so any Kubernetes probe fields are accepted
   readinessProbe:
     # -- Initial delay in seconds for readiness probe
     initialDelaySeconds: 30
@@ -1125,3 +1158,6 @@ splitBrainDetection:
         - sh
         - -c
         - test -d /proc/1
+
+  # -- Startup probe for the split-brain-fix container. Rendered as-is; no probe is set when empty
+  startupProbe: {}
