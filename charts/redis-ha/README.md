@@ -126,10 +126,11 @@ The following table lists the configurable parameters of the Redis chart and the
 | `redis.envFrom` | Load environment variables from ConfigMap/Secret | list | `[]` |
 | `redis.extraVolumeMounts` | additional volumeMounts for Redis container | list | `[]` |
 | `redis.lifecycle` | Container Lifecycle Hooks for redis container Ref: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/ | object | see values.yaml |
-| `redis.livenessProbe` | Liveness probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
+| `redis.livenessProbe` | Liveness probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"override":{},"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
 | `redis.livenessProbe.enabled` | Enable the Liveness Probe | bool | `true` |
 | `redis.livenessProbe.failureThreshold` | Failure threshold for liveness probe | int | `5` |
 | `redis.livenessProbe.initialDelaySeconds` | Initial delay in seconds for liveness probe | int | `30` |
+| `redis.livenessProbe.override` | Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `redis.livenessProbe.periodSeconds` | Period in seconds after which liveness probe will be repeated | int | `15` |
 | `redis.livenessProbe.successThreshold` | Success threshold for liveness probe | int | `1` |
 | `redis.livenessProbe.timeoutSeconds` | Timeout seconds for liveness probe | int | `15` |
@@ -137,18 +138,20 @@ The following table lists the configurable parameters of the Redis chart and the
 | `redis.minReadySeconds` | Configure the 'minReadySeconds' parameter to StatefulSet ref: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#minreadyseconds | int | `0` |
 | `redis.podAnnotations` | Annotations to be added to the redis statefulset pods | object | `{}` |
 | `redis.port` | Port to access the redis service | int | `6379` |
-| `redis.readinessProbe` | Readiness probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
+| `redis.readinessProbe` | Readiness probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"override":{},"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
 | `redis.readinessProbe.enabled` | Enable the Readiness Probe | bool | `true` |
 | `redis.readinessProbe.failureThreshold` | Failure threshold for readiness probe | int | `5` |
 | `redis.readinessProbe.initialDelaySeconds` | Initial delay in seconds for readiness probe | int | `30` |
+| `redis.readinessProbe.override` | Replaces the whole readiness probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `redis.readinessProbe.periodSeconds` | Period in seconds after which readiness probe will be repeated | int | `15` |
 | `redis.readinessProbe.successThreshold` | Success threshold for readiness probe | int | `1` |
 | `redis.readinessProbe.timeoutSeconds` | Timeout seconds for readiness probe | int | `15` |
 | `redis.resources` | CPU/Memory for master/slave nodes resource requests/limits | object | `{}` |
-| `redis.startupProbe` | Startup probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
+| `redis.startupProbe` | Startup probe parameters for redis container | object | `{"enabled":true,"failureThreshold":5,"initialDelaySeconds":30,"override":{},"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
 | `redis.startupProbe.enabled` | Enable Startup Probe | bool | `true` |
 | `redis.startupProbe.failureThreshold` | Failure threshold for startup probe | int | `5` |
 | `redis.startupProbe.initialDelaySeconds` | Initial delay in seconds for startup probe | int | `30` |
+| `redis.startupProbe.override` | Replaces the whole startup probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `redis.startupProbe.periodSeconds` | Period in seconds after which startup probe will be repeated | int | `15` |
 | `redis.startupProbe.successThreshold` | Success threshold for startup probe | int | `1` |
 | `redis.startupProbe.timeoutSeconds` | Timeout seconds for startup probe | int | `15` |
@@ -216,6 +219,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `sentinel.livenessProbe.enabled` |  | bool | `true` |
 | `sentinel.livenessProbe.failureThreshold` | Failure threshold for liveness probe | int | `5` |
 | `sentinel.livenessProbe.initialDelaySeconds` | Initial delay in seconds for liveness probe | int | `30` |
+| `sentinel.livenessProbe.override` | Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `sentinel.livenessProbe.periodSeconds` | Period in seconds after which liveness probe will be repeated | int | `15` |
 | `sentinel.livenessProbe.successThreshold` | Success threshold for liveness probe | int | `1` |
 | `sentinel.livenessProbe.timeoutSeconds` | Timeout seconds for liveness probe | int | `15` |
@@ -227,14 +231,16 @@ The following table lists the configurable parameters of the Redis chart and the
 | `sentinel.readinessProbe.enabled` |  | bool | `true` |
 | `sentinel.readinessProbe.failureThreshold` | Failure threshold for readiness probe | int | `5` |
 | `sentinel.readinessProbe.initialDelaySeconds` | Initial delay in seconds for readiness probe | int | `30` |
+| `sentinel.readinessProbe.override` | Replaces the whole readiness probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `sentinel.readinessProbe.periodSeconds` | Period in seconds after which readiness probe will be repeated | int | `15` |
 | `sentinel.readinessProbe.successThreshold` | Success threshold for readiness probe | int | `3` |
 | `sentinel.readinessProbe.timeoutSeconds` | Timeout seconds for readiness probe | int | `15` |
 | `sentinel.resources` | CPU/Memory for sentinel node resource requests/limits | object | `{}` |
-| `sentinel.startupProbe` | Startup probe parameters for redis container | object | `{"enabled":true,"failureThreshold":3,"initialDelaySeconds":5,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":15}` |
+| `sentinel.startupProbe` | Startup probe parameters for redis container | object | `{"enabled":true,"failureThreshold":3,"initialDelaySeconds":5,"override":{},"periodSeconds":10,"successThreshold":1,"timeoutSeconds":15}` |
 | `sentinel.startupProbe.enabled` | Enable Startup Probe | bool | `true` |
 | `sentinel.startupProbe.failureThreshold` | Failure threshold for startup probe | int | `3` |
 | `sentinel.startupProbe.initialDelaySeconds` | Initial delay in seconds for startup probe | int | `5` |
+| `sentinel.startupProbe.override` | Replaces the whole startup probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `sentinel.startupProbe.periodSeconds` | Period in seconds after which startup probe will be repeated | int | `10` |
 | `sentinel.startupProbe.successThreshold` | Success threshold for startup probe | int | `1` |
 | `sentinel.startupProbe.timeoutSeconds` | Timeout seconds for startup probe | int | `15` |
