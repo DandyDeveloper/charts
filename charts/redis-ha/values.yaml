@@ -746,6 +746,8 @@ affinity: |
 topologySpreadConstraints:
   # -- Enable topology spread constraints
   enabled: false
+  # -- Pod label keys whose values are matched against the incoming pod, e.g. `[pod-template-hash, controller-revision-hash]` to spread each revision independently during rollouts. Keys the pod does not carry are ignored; requires Kubernetes 1.25+ (on by default from 1.27)
+  matchLabelKeys: []
   # -- Max skew of pods tolerated
   maxSkew: ""
   # -- Topology key for spread constraints
