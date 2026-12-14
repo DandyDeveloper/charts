@@ -75,6 +75,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `configmapTest.image.tag` | Tag of the configmap shellcheck test image. | string | `"v0.11.0"` |
 | `configmapTest.resources` | Resources for the ConfigMap test pod | object | `{}` |
 | `containerSecurityContext` | Security context to be added to the Redis containers. | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}}` |
+| `dataVolumeOverride` | Override the name of the data volume, also used as the prefix of the generated PVC name (`<dataVolumeOverride>-<statefulset-name>-<ordinal>`). Defaults to "data" when empty. Changing this on an existing release is destructive: `volumeClaimTemplates` are immutable so `helm upgrade` fails and existing PVCs are orphaned. Intended for new installs or migrations. | string | `""` |
 | `emptyDir` | Configuration of `emptyDir`, used only if persistentVolume is disabled and no hostPath specified | object | `{}` |
 | `existingSecret` | An existing secret containing a key defined by `authKey` that configures `requirepass` and `masterauth` in the conf parameters (Requires `auth: enabled`, cannot be used in conjunction with `.Values.redisPassword`) | string | `nil` |
 | `extraContainers` | Extra containers to include in StatefulSet | list | `[]` |
@@ -190,6 +191,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `splitBrainDetection.resources` | splitBrainDetection resources | object | `{}` |
 | `splitBrainDetection.retryInterval` |  | int | `10` |
 | `splitBrainDetection.startupProbe` | Startup probe for the split-brain-fix container. Rendered as-is; no probe is set when empty | object | `{}` |
+| `statefulSetSuffix` | Suffix appended to the fullname to build the Redis server StatefulSet name (`<fullname>-<statefulSetSuffix>`). Changing this on an existing release is destructive: the new StatefulSet orphans the old one and its PVCs, and `volumeClaimTemplates` are immutable so `helm upgrade` fails. Intended for new installs or migrations. | string | `"server"` |
 | `sysctlImage.command` | sysctlImage command to execute | list | `[]` |
 | `sysctlImage.enabled` | Enable an init container to modify Kernel settings | bool | `false` |
 | `sysctlImage.mountHostSys` | Mount the host `/sys` folder to `/host-sys` | bool | `false` |

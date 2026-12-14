@@ -200,7 +200,7 @@
                 echo "  identified redis (may be redis master) hostname (${DEFAULT_MASTER})"
             else
                 echo "Getting redis master ip.."
-                echo "  blindly assuming (${SERVICE}-announce-0) or (${SERVICE}-server-0) are master"
+                echo "  blindly assuming (${SERVICE}-announce-0) or (${SERVICE}{{ if .Values.statefulSetSuffix }}-{{ .Values.statefulSetSuffix }}{{ end }}-0) are master"
                 DEFAULT_MASTER="$(getent_hosts 0 | awk '{ print $1 }')"
                 if [ -z "${DEFAULT_MASTER}" ]; then
                     echo "Error: Unable to resolve redis master (getent hosts)."
@@ -319,7 +319,7 @@
             ANNOUNCE_IP="${SERVICE}-announce-${INDEX}.${NAMESPACE}.svc"
         else
             echo "Identify announce ip for this pod.."
-            echo "  using (${SERVICE}-announce-${INDEX}) or (${SERVICE}-server-${INDEX})"
+            echo "  using (${SERVICE}-announce-${INDEX}) or (${SERVICE}{{ if .Values.statefulSetSuffix }}-{{ .Values.statefulSetSuffix }}{{ end }}-${INDEX})"
             ANNOUNCE_IP=$(getent_hosts | awk '{ print $1 }')
         fi
         echo "  identified announce (${ANNOUNCE_IP})"

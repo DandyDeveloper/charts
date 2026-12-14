@@ -24,6 +24,16 @@ fullnameOverride: ""
 # -- Name override for Redis HA resources
 nameOverride: ""
 
+# -- Suffix appended to the fullname to build the Redis server StatefulSet name (`<fullname>-<statefulSetSuffix>`).
+# Changing this on an existing release is destructive: the new StatefulSet orphans the old one and its PVCs, and
+# `volumeClaimTemplates` are immutable so `helm upgrade` fails. Intended for new installs or migrations.
+statefulSetSuffix: server
+
+# -- Override the name of the data volume, also used as the prefix of the generated PVC name (`<dataVolumeOverride>-<statefulset-name>-<ordinal>`). Defaults to "data" when empty.
+# Changing this on an existing release is destructive: `volumeClaimTemplates` are immutable so `helm upgrade` fails and
+# existing PVCs are orphaned. Intended for new installs or migrations.
+dataVolumeOverride: ""
+
 ## Reference to one or more secrets to be used when pulling images
 ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
 ## This imagePullSecrets is only for redis images

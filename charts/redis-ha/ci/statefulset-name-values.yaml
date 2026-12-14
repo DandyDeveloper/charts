@@ -1,0 +1,4 @@
+---
+## Exercise a custom StatefulSet name and data volume name
+statefulSetSuffix: node
+dataVolumeOverride: redis-data
