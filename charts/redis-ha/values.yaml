@@ -437,6 +437,8 @@ redis:
     successThreshold: 1
     # -- Failure threshold for liveness probe
     failureThreshold: 5
+    # -- Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Readiness probe parameters for redis container
   readinessProbe:
@@ -452,6 +454,8 @@ redis:
     successThreshold: 1
     # -- Failure threshold for readiness probe
     failureThreshold: 5
+    # -- Replaces the whole readiness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Startup probe parameters for redis container
   startupProbe:
@@ -467,6 +471,8 @@ redis:
     successThreshold: 1
     # -- Failure threshold for startup probe
     failureThreshold: 5
+    # -- Replaces the whole startup probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Array with commands to disable
   disableCommands:
@@ -593,6 +599,8 @@ sentinel:
     successThreshold: 1
     # -- Failure threshold for liveness probe
     failureThreshold: 5
+    # -- Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # readiness probe parameters for sentinel container
   readinessProbe:
@@ -607,6 +615,8 @@ sentinel:
     successThreshold: 3
     # -- Failure threshold for readiness probe
     failureThreshold: 5
+    # -- Replaces the whole readiness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Startup probe parameters for redis container
   startupProbe:
@@ -622,6 +632,8 @@ sentinel:
     successThreshold: 1
     # -- Failure threshold for startup probe
     failureThreshold: 3
+    # -- Replaces the whole startup probe when set (rendered as-is, ignores `enabled` and the other probe fields)
+    override: {}
 
   # -- Minimum number of nodes expected to be live.
   quorum: 2
