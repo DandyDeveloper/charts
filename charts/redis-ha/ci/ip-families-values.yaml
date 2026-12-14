@@ -1,0 +1,5 @@
+---
+## Exercise ipFamilies/ipFamilyPolicy on the headless and announce Services
+ipFamilyPolicy: SingleStack
+ipFamilies:
+  - IPv4
