@@ -25,7 +25,11 @@ spec:
 {{- if (semverCompare ">=1.11-0" $.Capabilities.KubeVersion.Version) }}
   publishNotReadyAddresses: true
 {{- end }}
+  {{- if $root.Values.announceServices.headless }}
+  clusterIP: None
+  {{- else }}
   type: ClusterIP
+  {{- end }}
   {{- if $root.Values.ipFamilyPolicy }}
   ipFamilyPolicy: {{ $root.Values.ipFamilyPolicy }}
   {{- end }}
