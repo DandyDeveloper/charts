@@ -176,8 +176,11 @@ The following table lists the configurable parameters of the Redis chart and the
 | `serviceAccount.name` | The name of the ServiceAccount to use. If not set and create is true, a name is generated using the redis-ha.fullname template | string | `""` |
 | `serviceLabels` | Custom labels for redis service | object | `{}` |
 | `splitBrainDetection.interval` | Interval between redis sentinel and server split brain checks (in seconds) | int | `60` |
+| `splitBrainDetection.livenessProbe` | Liveness probe for the split-brain-fix container. Rendered as-is, so any Kubernetes probe fields are accepted | object | `{"exec":{"command":["cat","/readonly-config/redis.conf"]},"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
+| `splitBrainDetection.readinessProbe` | Readiness probe for the split-brain-fix container. Rendered as-is, so any Kubernetes probe fields are accepted | object | `{"exec":{"command":["sh","-c","test -d /proc/1"]},"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
 | `splitBrainDetection.resources` | splitBrainDetection resources | object | `{}` |
 | `splitBrainDetection.retryInterval` |  | int | `10` |
+| `splitBrainDetection.startupProbe` | Startup probe for the split-brain-fix container. Rendered as-is; no probe is set when empty | object | `{}` |
 | `sysctlImage.command` | sysctlImage command to execute | list | `[]` |
 | `sysctlImage.enabled` | Enable an init container to modify Kernel settings | bool | `false` |
 | `sysctlImage.mountHostSys` | Mount the host `/sys` folder to `/host-sys` | bool | `false` |
