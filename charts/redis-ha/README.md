@@ -32,6 +32,10 @@ Please note that there have been a number of changes simplifying the redis manag
 
 Starting from version `4.x` HAProxy sidecar prometheus-exporter removed and replaced by the embedded [HAProxy metrics endpoint](https://github.com/haproxy/haproxy/tree/master/contrib/prometheus-exporter), as a result when upgrading from version 3.x to 4.x section `haproxy.exporter` should be removed and the `haproxy.metrics` need to be configured for fit your needs.
 
+### Upgrading the chart from 4.49.x to 4.50.x
+
+The default image moves from Redis 8.8 to 8.12, which fixes the Sentinel 100% CPU busy-loop. Redis 8.12 writes RDB format version 17, which 8.8 cannot load, so rolling back to an 8.8 image after the upgrade fails with `Can't handle RDB format version 17`. Take a backup before upgrading if you may need to roll back.
+
 ## Installing the Chart
 
 To install the chart
@@ -90,7 +94,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `hostPath.path` | Use this path on the host for data storage. path is evaluated as template so placeholders are replaced | string | `""` |
 | `image.pullPolicy` | Redis image pull policy | string | `"IfNotPresent"` |
 | `image.repository` | Redis image repository | string | `"public.ecr.aws/docker/library/redis"` |
-| `image.tag` | Redis image tag | string | `"8.8.2-alpine"` |
+| `image.tag` | Redis image tag | string | `"8.12.2-alpine"` |
 | `imagePullSecrets` | Reference to one or more secrets to be used when pulling redis images | list | `[]` |
 | `init.resources` | Extra init resources | object | `{}` |
 | `ipFamilies` | ipFamilies for the headless and announce Services (e.g. ["IPv6"]). Empty = cluster default. Also applied to announce Services made headless via `announceServices.headless`. Changing the primary IP family of an existing Service is rejected by the API server, so existing releases must delete and recreate those Services. | list | `[]` |
