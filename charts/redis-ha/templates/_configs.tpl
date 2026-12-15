@@ -226,13 +226,31 @@
     set -e
     }
 
+    # Prints the replication offset the redis at $1 reports, or nothing when
+    # it does not answer.
+    redis_offset_at() {
+    set +e
+        redis_cli_at "${1}" info replication 2>/dev/null | tr -d '\r' | awk -F: '/_repl_offset:/{print $2; exit}'
+    set -e
+    }
+
+    # Replication offset recorded in the local RDB file, 0 when there is none.
+    local_repl_offset() {
+        _off=''
+        if [ -f /data/dump.rdb ]; then
+            _off="$(redis-check-rdb /data/dump.rdb 2>/dev/null | sed -n "s/.*AUX FIELD repl-offset = '\([0-9]*\)'.*/\1/p" | head -n 1)"
+        fi
+        echo "${_off:-0}"
+    }
+
     # Sets DEFAULT_MASTER to another member that really holds the master
     # role: the one sentinel names if it does, otherwise the first member
     # found. Sets REACHABLE_MEMBERS to the number of other members that
-    # answered.
+    # answered, and HIGHEST_PEER_OFFSET to the highest offset among them.
     find_role_master() {
         DEFAULT_MASTER=''
         REACHABLE_MEMBERS=0
+        HIGHEST_PEER_OFFSET=0
         _named="$(sentinel_get_master)"
         if [ -n "${_named}" ] && [ "${_named}" != "${ANNOUNCE_IP}" ] && [ "$(redis_role_at "${_named}")" = "master" ]; then
             DEFAULT_MASTER="${_named}"
@@ -243,6 +261,11 @@
                 _role="$(redis_role_at "${SERVICE}-announce-${_i}")"
                 if [ -n "${_role}" ]; then
                     REACHABLE_MEMBERS=$((REACHABLE_MEMBERS + 1))
+                    _peer_offset="$(redis_offset_at "${SERVICE}-announce-${_i}")"
+                    case "${_peer_offset}" in
+                        ''|*[!0-9]*) ;;
+                        *) if [ "${_peer_offset}" -gt "${HIGHEST_PEER_OFFSET}" ]; then HIGHEST_PEER_OFFSET="${_peer_offset}"; fi ;;
+                    esac
                 fi
                 if [ "${_role}" = "master" ] && [ -z "${DEFAULT_MASTER}" ]; then
                     DEFAULT_MASTER="$(getent_hosts "${_i}" | awk '{ print $1 }')"
@@ -255,11 +278,16 @@
     # Never follow a member that is not master: a replica of a replica
     # forms a loop that sentinel cannot break. Wait for a master instead.
     # Pod 0 makes itself master when no other member answers, as on a
-    # fresh install, or after MASTERLESS_WAIT_ROUNDS rounds of waiting.
+    # fresh install, or after MASTERLESS_WAIT_ROUNDS rounds of waiting, but
+    # not while an answering member holds more data than its own.
     setup_defaults() {
         echo "Setting up defaults.."
         echo "  using statefulset index (${INDEX})"
         _round=0
+        _own_offset=0
+        if [ "${INDEX}" = "0" ]; then
+            _own_offset="$(local_repl_offset)"
+        fi
         while true; do
             find_role_master
             if [ -n "${DEFAULT_MASTER}" ]; then
@@ -269,7 +297,7 @@
                 sentinel_update "${DEFAULT_MASTER}"
                 return 0
             fi
-            if [ "${INDEX}" = "0" ] && { [ "${REACHABLE_MEMBERS}" -eq 0 ] || [ "${_round}" -ge "${MASTERLESS_WAIT_ROUNDS}" ]; }; then
+            if [ "${INDEX}" = "0" ] && { [ "${REACHABLE_MEMBERS}" -eq 0 ] || { [ "${_round}" -ge "${MASTERLESS_WAIT_ROUNDS}" ] && [ "${HIGHEST_PEER_OFFSET}" -le "${_own_offset}" ]; }; }; then
                 echo "Setting this pod as master for redis and sentinel.."
                 echo "  using announce (${ANNOUNCE_IP})"
                 redis_update "${ANNOUNCE_IP}"
@@ -279,7 +307,7 @@
                 return 0
             fi
             _round=$((_round + 1))
-            echo "  $(date) No member holds the master role (${REACHABLE_MEMBERS} other members answered). Waiting, round ${_round}.."
+            echo "  $(date) No member holds the master role (${REACHABLE_MEMBERS} other members answered, highest offset ${HIGHEST_PEER_OFFSET}, own ${_own_offset}). Waiting, round ${_round}.."
             sleep 10
         done
     }
