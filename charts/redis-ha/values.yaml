@@ -1057,6 +1057,8 @@ restore:
     key: ""
   redis:
     source: ""
+  # -- Removes stray `temp-*.rdb` files from the data volume before Redis starts.
+  # Runs only on pod (re)creation, not on in-place container restarts; ignored without a persistent volume.
   removeStaleTemporaryFiles: false
 
 ## Custom PrometheusRule to be defined
