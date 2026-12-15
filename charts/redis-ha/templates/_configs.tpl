@@ -200,7 +200,7 @@
                 echo "  identified redis (may be redis master) hostname (${DEFAULT_MASTER})"
             else
                 echo "Getting redis master ip.."
-                echo "  blindly assuming (${SERVICE}-announce-0) or (${SERVICE}-server-0) are master"
+                echo "  blindly assuming (${SERVICE}-announce-0) or (${SERVICE}{{ if .Values.statefulSetSuffix }}-{{ .Values.statefulSetSuffix }}{{ end }}-0) are master"
                 DEFAULT_MASTER="$(getent_hosts 0 | awk '{ print $1 }')"
                 if [ -z "${DEFAULT_MASTER}" ]; then
                     echo "Error: Unable to resolve redis master (getent hosts)."
@@ -319,7 +319,7 @@
             ANNOUNCE_IP="${SERVICE}-announce-${INDEX}.${NAMESPACE}.svc"
         else
             echo "Identify announce ip for this pod.."
-            echo "  using (${SERVICE}-announce-${INDEX}) or (${SERVICE}-server-${INDEX})"
+            echo "  using (${SERVICE}-announce-${INDEX}) or (${SERVICE}{{ if .Values.statefulSetSuffix }}-{{ .Values.statefulSetSuffix }}{{ end }}-${INDEX})"
             ANNOUNCE_IP=$(getent_hosts | awk '{ print $1 }')
         fi
         echo "  identified announce (${ANNOUNCE_IP})"
@@ -564,6 +564,10 @@
 {{- if .Values.haproxy.customConfig }}
 {{ tpl .Values.haproxy.customConfig . | indent 4 }}
 {{- else }}
+{{- if .Values.haproxy.globalConfig }}
+    # Global configuration
+{{ tpl .Values.haproxy.globalConfig . | indent 4 }}
+{{- end }}
     defaults REDIS
       mode tcp
       timeout connect {{ .Values.haproxy.timeout.connect }}
@@ -571,6 +575,9 @@
       timeout client {{ .Values.haproxy.timeout.client }}
       timeout check {{ .Values.haproxy.timeout.check }}
       timeout tunnel {{ .Values.haproxy.timeout.tunnel }}
+      {{- with .Values.haproxy.timeout.queue }}
+      timeout queue {{ . }}
+      {{- end }}
 
     listen health_check_http_url
       bind {{ if .Values.haproxy.IPv6.enabled }}[::]{{ end }}:8888  {{ if .Values.haproxy.IPv6.enabled }}v4v6{{ end }}
@@ -643,9 +650,9 @@
       {{- range $i := until $replicas }}
       use-server R{{ $i }} if { srv_is_up(R{{ $i }}) } { nbsrv(check_if_redis_is_master_{{ $i }}) ge 2 }
       {{- if $.Values.sentinel.resolveHostnames }}
-      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}.{{ $.Release.Namespace }}.svc:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1
+      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}.{{ $.Release.Namespace }}.svc:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1{{ with $root.Values.haproxy.backendMaxConn }} maxconn {{ . }}{{ end }}
       {{- else }}
-      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1
+      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1{{ with $root.Values.haproxy.backendMaxConn }} maxconn {{ . }}{{ end }}
       {{- end }}
       {{- end }}
     {{- if .Values.haproxy.readOnly.enabled }}
@@ -669,9 +676,9 @@
       tcp-check expect string +OK
       {{- range $i := until $replicas }}
       {{- if $.Values.sentinel.resolveHostnames }}
-      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}.{{ $.Release.Namespace }}.svc:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1
+      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}.{{ $.Release.Namespace }}.svc:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1{{ with $root.Values.haproxy.backendMaxConn }} maxconn {{ . }}{{ end }}
       {{- else }}
-      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1
+      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1{{ with $root.Values.haproxy.backendMaxConn }} maxconn {{ . }}{{ end }}
       {{- end }}
       {{- end }}
     {{- end }}

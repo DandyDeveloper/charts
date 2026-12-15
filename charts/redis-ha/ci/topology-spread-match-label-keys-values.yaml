@@ -1,0 +1,9 @@
+---
+## Spread each revision independently during rollouts
+haproxy:
+  enabled: true
+topologySpreadConstraints:
+  enabled: true
+  matchLabelKeys:
+    - pod-template-hash
+    - controller-revision-hash
