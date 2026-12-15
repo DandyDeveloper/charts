@@ -208,6 +208,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `topologySpreadConstraints.enabled` | Enable topology spread constraints | bool | `false` |
 | `topologySpreadConstraints.matchLabelKeys` | Pod label keys whose values are matched against the incoming pod, e.g. `[pod-template-hash, controller-revision-hash]` to spread each revision independently during rollouts. Keys the pod does not carry are ignored; requires Kubernetes 1.25+ (on by default from 1.27) | list | `[]` |
 | `topologySpreadConstraints.maxSkew` | Max skew of pods tolerated | string | `""` |
+| `topologySpreadConstraints.nodeTaintsPolicy` | Node taint inclusion policy (Honor or Ignore); empty preserves the Kubernetes default (Ignore). Needs the NodeInclusionPolicyInPodTopologySpread feature: beta and on by default from Kubernetes 1.26, GA in 1.33 | string | `""` |
 | `topologySpreadConstraints.topologyKey` | Topology key for spread constraints | string | `""` |
 | `topologySpreadConstraints.whenUnsatisfiable` | Enforcement policy, hard or soft | string | `""` |
 
