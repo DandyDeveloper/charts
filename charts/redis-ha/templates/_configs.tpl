@@ -182,16 +182,81 @@
         cp /readonly-config/sentinel.conf "${SENTINEL_CONF}"
     }
 
+    # Prints the replication info of the redis at $1, nothing when it does not answer.
+    redis_info_at() {
+    set +e
+        if [ "$REDIS_PORT" -eq 0 ]; then
+            timeout 5 redis-cli -h "${1}"{{ if .Values.auth }} -a "${AUTH}" --no-auth-warning{{ end }} -p "${REDIS_TLS_PORT}" --tls --cacert /tls-certs/{{ .Values.tls.caCertFile }} {{ if ne (default "yes" .Values.sentinel.authClients) "no"}} --cert /tls-certs/{{ .Values.tls.certFile }} --key /tls-certs/{{ .Values.tls.keyFile }}{{ end }} info replication 2>/dev/null | tr -d '\r'
+        else
+            timeout 5 redis-cli -h "${1}"{{ if .Values.auth }} -a "${AUTH}" --no-auth-warning{{ end }} -p "${REDIS_PORT}" info replication 2>/dev/null | tr -d '\r'
+        fi
+    set -e
+    }
+
+    # Replication offset recorded in the local RDB file, 0 when there is none.
+    local_repl_offset() {
+        _off=''
+        if [ -f /data/dump.rdb ]; then
+            _off="$(redis-check-rdb /data/dump.rdb 2>/dev/null | sed -n "s/.*AUX FIELD repl-offset = '\([0-9]*\)'.*/\1/p" | head -n 1)"
+        fi
+        echo "${_off:-0}"
+    }
+
+    # Sets DEFAULT_MASTER to another member that holds the master role ('' if none),
+    # REACHABLE_MEMBERS to the number of other members that answered, and
+    # HIGHEST_PEER_OFFSET to the highest replication offset among them.
+    survey_members() {
+        DEFAULT_MASTER=''
+        REACHABLE_MEMBERS=0
+        HIGHEST_PEER_OFFSET=0
+        _i=0
+        while [ "${_i}" -lt "${REPLICA_COUNT}" ]; do
+            if [ "${_i}" != "${INDEX}" ]; then
+                _info="$(redis_info_at "${SERVICE}-announce-${_i}")"
+                if [ -n "${_info}" ]; then
+                    REACHABLE_MEMBERS=$((REACHABLE_MEMBERS + 1))
+                    if [ "$(echo "${_info}" | awk -F: '/^role:/{print $2}')" = "master" ] && [ -z "${DEFAULT_MASTER}" ]; then
+                        DEFAULT_MASTER="$(getent_hosts "${_i}" | awk '{ print $1 }')"
+                    fi
+                    _peer_offset="$(echo "${_info}" | awk -F: '/_repl_offset:/{print $2; exit}')"
+                    case "${_peer_offset}" in
+                        ''|*[!0-9]*) ;;
+                        *) if [ "${_peer_offset}" -gt "${HIGHEST_PEER_OFFSET}" ]; then HIGHEST_PEER_OFFSET="${_peer_offset}"; fi ;;
+                    esac
+                fi
+            fi
+            _i=$((_i + 1))
+        done
+    }
+
+    # Pod 0 does not blindly promote itself: a member that already is master is
+    # followed, and while a reachable member holds more data than this pod, pod 0
+    # waits for that member to be promoted instead of wiping it.
     setup_defaults() {
         echo "Setting up defaults.."
         echo "  using statefulset index (${INDEX})"
+        DEFAULT_MASTER=''
         if [ "${INDEX}" = "0" ]; then
+            _own_offset="$(local_repl_offset)"
+            survey_members
+            while [ -z "${DEFAULT_MASTER}" ] && [ "${REACHABLE_MEMBERS}" -gt 0 ] && [ "${HIGHEST_PEER_OFFSET}" -gt "${_own_offset}" ]; do
+                echo "  $(date) No member holds the master role, but one has more data (offset ${HIGHEST_PEER_OFFSET}, own ${_own_offset}). Waiting.."
+                sleep 10
+                survey_members
+            done
+        fi
+        if [ "${INDEX}" = "0" ] && [ -z "${DEFAULT_MASTER}" ]; then
             echo "Setting this pod as master for redis and sentinel.."
             echo "  using announce (${ANNOUNCE_IP})"
             redis_update "${ANNOUNCE_IP}"
             sentinel_update "${ANNOUNCE_IP}"
             echo "  make sure ${ANNOUNCE_IP} is not a slave (slaveof no one)"
             sed -i "s/^.*slaveof.*//" "${REDIS_CONF}"
+        elif [ -n "${DEFAULT_MASTER}" ]; then
+            echo "  Found member holding the master role (${DEFAULT_MASTER})"
+            echo "Setting default slave config for redis and sentinel.."
+            redis_update "${DEFAULT_MASTER}"
+            sentinel_update "${DEFAULT_MASTER}"
         else
             if [ "$RESOLVE_HOSTNAMES" = true ]; then
                 echo "Getting redis master hostname.."
@@ -343,6 +408,7 @@
     SENTINEL_CONF=/data/conf/sentinel.conf
     SENTINEL_TLS_PORT={{ .Values.sentinel.tlsPort }}
     SERVICE={{ template "redis-ha.fullname" . }}
+    REPLICA_COUNT={{ .Values.replicas }}
     NAMESPACE="{{ .Release.Namespace }}"
     SENTINEL_TLS_REPLICATION_ENABLED={{ default false .Values.sentinel.tlsReplication }}
     REDIS_TLS_REPLICATION_ENABLED={{ default false .Values.redis.tlsReplication }}
