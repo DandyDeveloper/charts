@@ -693,10 +693,8 @@ sentinel:
   #  limits:
   #    memory: 200Mi
 
-  # -- Container Lifecycle Hooks for sentinel container.
-  # The default preStop hook keeps sentinel running while the redis container's
-  # preStop hook fails the master over. Without it, sentinel stops first and the
-  # failover request fails.
+  # -- Container Lifecycle Hooks for sentinel container. The default preStop hook keeps sentinel up until the local
+  # redis is no longer master; overriding `lifecycle` replaces it. A terminating replica takes up to ~12s longer.
   # Ref: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/
   # @default -- see values.yaml
   lifecycle:
@@ -1153,7 +1151,7 @@ splitBrainDetection:
   masterlessWaitRounds: 12
   # -- Consecutive checks that must find no master before the split-brain-fix container promotes a member
   masterlessConfirmations: 5
-  # -- Seconds between those checks
+  # -- Seconds between the masterless confirmation checks
   masterlessConfirmInterval: 5
   # -- Scans for a promotable member before the split-brain-fix container gives up, when none answers
   promoteScanAttempts: 6
