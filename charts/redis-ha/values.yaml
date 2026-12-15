@@ -626,6 +626,9 @@ sentinel:
     successThreshold: 1
     # -- Failure threshold for liveness probe
     failureThreshold: 5
+    # -- Fails the sentinel liveness probe while the container averages more CPU (millicores) than this between probe runs.
+    # Restarts a sentinel stuck at 100% CPU after rolling updates; Redis 8.12+ fixes the cause. 0 disables the check.
+    cpuThresholdMillicores: 0
     # -- Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields)
     override: {}
 

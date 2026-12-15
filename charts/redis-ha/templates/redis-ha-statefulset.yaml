@@ -485,7 +485,7 @@ spec:
             command:
               - sh
               - -c
-              - /health/sentinel_liveness.sh
+              - /health/sentinel_liveness.sh{{ if gt (int .Values.sentinel.livenessProbe.cpuThresholdMillicores) 0 }} && /health/sentinel_cpu.sh{{ end }}
         {{- end }}
         {{- if .Values.sentinel.readinessProbe.override }}
         readinessProbe:{{ .Values.sentinel.readinessProbe.override | toYaml | nindent 10 }}

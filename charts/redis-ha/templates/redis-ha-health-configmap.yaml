@@ -20,3 +20,7 @@ data:
 {{- include "sentinel_liveness.sh" . }}
   sentinel_prestop.sh: |
 {{- include "sentinel_prestop.sh" . }}
+{{- if gt (int .Values.sentinel.livenessProbe.cpuThresholdMillicores) 0 }}
+  sentinel_cpu.sh: |
+{{- include "sentinel_cpu.sh" . }}
+{{- end }}

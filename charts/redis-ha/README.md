@@ -235,6 +235,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `sentinel.livenessProbe.enabled` |  | bool | `true` |
 | `sentinel.livenessProbe.failureThreshold` | Failure threshold for liveness probe | int | `5` |
 | `sentinel.livenessProbe.initialDelaySeconds` | Initial delay in seconds for liveness probe | int | `30` |
+| `sentinel.livenessProbe.cpuThresholdMillicores` | Fails the sentinel liveness probe while the container averages more CPU (millicores) than this between probe runs. Restarts a sentinel stuck at 100% CPU after rolling updates; Redis 8.12+ fixes the cause. 0 disables the check. | int | `0` |
 | `sentinel.livenessProbe.override` | Replaces the whole liveness probe when set (rendered as-is, ignores `enabled` and the other probe fields) | object | `{}` |
 | `sentinel.livenessProbe.periodSeconds` | Period in seconds after which liveness probe will be repeated | int | `15` |
 | `sentinel.livenessProbe.successThreshold` | Success threshold for liveness probe | int | `1` |

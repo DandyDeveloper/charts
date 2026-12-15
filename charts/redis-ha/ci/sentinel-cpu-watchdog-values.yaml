@@ -1,0 +1,3 @@
+sentinel:
+  livenessProbe:
+    cpuThresholdMillicores: 300

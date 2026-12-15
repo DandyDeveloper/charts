@@ -1291,3 +1291,31 @@
     fi
     echo "response=$response"
 {{- end }}
+
+{{- define "sentinel_cpu.sh" }}
+    # Fail when the container averaged more CPU than the threshold since the previous probe run.
+    cpu_state=/tmp/.sentinel_cpu
+    now=$(date +%s)
+    if [ -f /sys/fs/cgroup/cpu.stat ]; then
+      usage_us=$(awk '/^usage_usec/ {print $2}' /sys/fs/cgroup/cpu.stat)
+    elif [ -f /sys/fs/cgroup/cpuacct/cpuacct.usage ]; then
+      usage_us=$(( $(cat /sys/fs/cgroup/cpuacct/cpuacct.usage) / 1000 ))
+    fi
+    if [ -n "$usage_us" ]; then
+      if [ -f "$cpu_state" ]; then
+        read -r prev_t prev_u < "$cpu_state"
+        dt=$((now - prev_t))
+        if [ "$dt" -gt 0 ]; then
+          mcpu=$(( (usage_us - prev_u) / dt / 1000 ))
+          echo "$now $usage_us" > "$cpu_state"
+          echo "sentinel_cpu=${mcpu}m"
+          if [ "$mcpu" -gt {{ int .Values.sentinel.livenessProbe.cpuThresholdMillicores }} ]; then
+            echo "sentinel cpu ${mcpu}m exceeds {{ int .Values.sentinel.livenessProbe.cpuThresholdMillicores }}m"
+            exit 1
+          fi
+        fi
+      else
+        echo "$now $usage_us" > "$cpu_state"
+      fi
+    fi
+{{- end }}
