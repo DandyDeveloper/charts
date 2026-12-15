@@ -170,6 +170,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `replicas` | Number of redis master/slave | int | `3` |
 | `restore.existingSecret` | Set existingSecret to true to use secret specified in existingSecret above | bool | `false` |
 | `restore.redis.source` |  | string | `""` |
+| `restore.removeStaleTemporaryFiles` | Removes stray `temp-*.rdb` files from the data volume before Redis starts. Runs only on pod (re)creation, not on in-place container restarts; ignored without a persistent volume. | bool | `false` |
 | `restore.s3.access_key` | Restore init container - AWS AWS_ACCESS_KEY_ID to access restore.s3.source | string | `""` |
 | `restore.s3.region` | Restore init container - AWS AWS_REGION to access restore.s3.source | string | `""` |
 | `restore.s3.secret_key` | Restore init container - AWS AWS_SECRET_ACCESS_KEY to access restore.s3.source | string | `""` |

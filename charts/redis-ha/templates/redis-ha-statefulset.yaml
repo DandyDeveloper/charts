@@ -293,6 +293,20 @@ spec:
         - name: {{ include "redis-ha.dataVolumeName" . }}
           mountPath: /data
 {{- end }}
+{{- if and .Values.restore.removeStaleTemporaryFiles .Values.persistentVolume.enabled }}
+      - name: remove-stale-rdb-temporary-files
+        image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        resources: {{ toYaml .Values.init.resources | nindent 10 }}
+        command:
+          - /bin/sh
+          - -ec
+          - find /data -maxdepth 1 -type f -name 'temp-*.rdb' -exec rm -f {} \;
+        securityContext: {{- include "compatibility.renderSecurityContext" (dict "secContext" .Values.containerSecurityContext "context" $) | nindent 10 }}
+        volumeMounts:
+          - name: {{ include "redis-ha.dataVolumeName" . }}
+            mountPath: /data
+{{- end }}
 {{- if .Values.extraInitContainers }}
 {{- toYaml .Values.extraInitContainers | nindent 6 }}
 {{- end }}
