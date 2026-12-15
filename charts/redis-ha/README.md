@@ -32,6 +32,10 @@ Please note that there have been a number of changes simplifying the redis manag
 
 Starting from version `4.x` HAProxy sidecar prometheus-exporter removed and replaced by the embedded [HAProxy metrics endpoint](https://github.com/haproxy/haproxy/tree/master/contrib/prometheus-exporter), as a result when upgrading from version 3.x to 4.x section `haproxy.exporter` should be removed and the `haproxy.metrics` need to be configured for fit your needs.
 
+### Upgrading the chart from 4.49.x to 4.50.x
+
+The default image moves from Redis 8.8 to 8.12, which fixes the Sentinel 100% CPU busy-loop. Redis 8.12 writes RDB format version 17, which 8.8 cannot load, so rolling back to an 8.8 image after the upgrade fails with `Can't handle RDB format version 17`. Take a backup before upgrading if you may need to roll back.
+
 ## Installing the Chart
 
 To install the chart
