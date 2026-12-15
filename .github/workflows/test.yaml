@@ -32,9 +32,7 @@ jobs:
         python-version: '3.13'
 
     - name: Test redis-ha topology spread rendering
-      run: |
-        python -m pip install PyYAML
-        python -m unittest discover --start-directory .ci --pattern test_redis_ha_topology.py -v
+      run: .ci/test-redis-ha-topology.sh
 
     - name: Set up chart-testing
       uses: helm/chart-testing-action@v2.0.1
