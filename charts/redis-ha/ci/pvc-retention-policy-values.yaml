@@ -1,0 +1,6 @@
+---
+## Exercise the StatefulSet PVC retention policy
+persistentVolumeClaimRetentionPolicy:
+  enabled: true
+  whenDeleted: Delete
+  whenScaled: Retain
