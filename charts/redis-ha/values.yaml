@@ -789,7 +789,7 @@ topologySpreadConstraints:
   matchLabelKeys: []
   # -- Max skew of pods tolerated
   maxSkew: ""
-  # -- Node taint inclusion policy (Honor or Ignore); empty preserves the Kubernetes default
+  # -- Node taint inclusion policy (Honor or Ignore); empty preserves the Kubernetes default (Ignore). Needs the NodeInclusionPolicyInPodTopologySpread feature: beta and on by default from Kubernetes 1.26, GA in 1.33
   nodeTaintsPolicy: ""
   # -- Topology key for spread constraints
   topologyKey: ""
