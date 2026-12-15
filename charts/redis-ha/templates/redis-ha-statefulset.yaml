@@ -173,6 +173,8 @@ spec:
         - name: SENTINEL_ID_{{ $i }}
           value: {{ printf "%s\n%s\nindex: %d" (include "redis-ha.name" $) ($.Release.Name) $i | sha256sum | trunc 40 }}
 {{- end }}
+        - name: MASTERLESS_WAIT_ROUNDS
+          value: {{ .Values.splitBrainDetection.masterlessWaitRounds | quote }}
 {{- if .Values.auth }}
         - name: AUTH
           valueFrom:
@@ -547,6 +549,14 @@ spec:
         - name: SENTINEL_ID_{{ $i }}
           value: {{ printf "%s\n%s\nindex: %d" (include "redis-ha.name" $) ($.Release.Name) $i | sha256sum | trunc 40 }}
 {{- end }}
+        - name: MAX_STALE_MASTER_FAILURES
+          value: {{ .Values.splitBrainDetection.maxStaleMasterFailures | quote }}
+        - name: MASTERLESS_CONFIRMATIONS
+          value: {{ .Values.splitBrainDetection.masterlessConfirmations | quote }}
+        - name: MASTERLESS_CONFIRM_INTERVAL
+          value: {{ .Values.splitBrainDetection.masterlessConfirmInterval | quote }}
+        - name: PROMOTE_SCAN_ATTEMPTS
+          value: {{ .Values.splitBrainDetection.promoteScanAttempts | quote }}
 {{- if .Values.auth }}
         - name: AUTH
           valueFrom:
