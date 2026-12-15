@@ -293,7 +293,7 @@ spec:
         - name: {{ include "redis-ha.dataVolumeName" . }}
           mountPath: /data
 {{- end }}
-{{ if and .Values.restore.removeStaleTemporaryFiles .Values.persistentVolume.enabled }}
+{{- if and .Values.restore.removeStaleTemporaryFiles .Values.persistentVolume.enabled }}
       - name: remove-stale-rdb-temporary-files
         image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
         imagePullPolicy: {{ .Values.image.pullPolicy }}
