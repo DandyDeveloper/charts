@@ -1,0 +1,7 @@
+---
+## Exclude tainted nodes the pod does not tolerate from spread calculations
+haproxy:
+  enabled: true
+topologySpreadConstraints:
+  enabled: true
+  nodeTaintsPolicy: Honor
