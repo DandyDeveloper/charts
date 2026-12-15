@@ -41,7 +41,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/init-config: {{ print (include "config-redis.conf" .) (include "config-sentinel.conf" .) (include "config-init.sh" .) (include "fix-split-brain.sh" .) (include "redis_liveness.sh" .) (include "redis_readiness.sh" .) (include "sentinel_liveness.sh" .) (include "trigger-failover-if-master.sh" .)| sha256sum }}
+        checksum/init-config: {{ print (include "config-redis.conf" .) (include "config-sentinel.conf" .) (include "config-init.sh" .) (include "fix-split-brain.sh" .) (include "redis_liveness.sh" .) (include "redis_readiness.sh" .) (include "sentinel_liveness.sh" .) (include "trigger-failover-if-master.sh" .) (include "redis-start.sh" .) (include "sentinel_prestop.sh" .) | sha256sum }}
       {{- if .Values.redis.podAnnotations }}
 {{ toYaml .Values.redis.podAnnotations | indent 8 }}
       {{- end }}
@@ -173,6 +173,8 @@ spec:
         - name: SENTINEL_ID_{{ $i }}
           value: {{ printf "%s\n%s\nindex: %d" (include "redis-ha.name" $) ($.Release.Name) $i | sha256sum | trunc 40 }}
 {{- end }}
+        - name: MASTERLESS_WAIT_ROUNDS
+          value: {{ .Values.splitBrainDetection.masterlessWaitRounds | quote }}
 {{- if .Values.auth }}
         - name: AUTH
           valueFrom:
@@ -302,7 +304,8 @@ spec:
         {{- if .Values.redis.customCommand }}
 {{ toYaml .Values.redis.customCommand | indent 10 }}
         {{- else }}
-          - redis-server
+          - sh
+          - /readonly-config/redis-start.sh
         {{- end }}
         args:
         {{- if .Values.redis.customArgs }}
@@ -311,8 +314,9 @@ spec:
           - /data/conf/redis.conf
         {{- end }}
         securityContext: {{- include "compatibility.renderSecurityContext" (dict "secContext" .Values.containerSecurityContext "context" $) | nindent 10 }}
-        {{- if .Values.auth }}
+        {{- if or .Values.auth .Values.sentinel.auth }}
         env:
+        {{- if .Values.auth }}
         - name: AUTH
           valueFrom:
             secretKeyRef:
@@ -322,6 +326,19 @@ spec:
               name: {{ template "redis-ha.fullname" . }}
             {{- end }}
               key: {{ .Values.authKey }}
+        {{- end }}
+        {{- if .Values.sentinel.auth }}
+        # The preStop hook asks sentinel to fail over, so it needs sentinel's password.
+        - name: SENTINELAUTH
+          valueFrom:
+            secretKeyRef:
+            {{- if tpl (.Values.sentinel.existingSecret | default "" ) . }}
+              name: {{ tpl (.Values.sentinel.existingSecret | default "" ) . }}
+            {{- else }}
+              name: {{ template "redis-ha.fullname" . }}-sentinel
+            {{- end }}
+              key: {{ .Values.sentinel.authKey }}
+        {{- end }}
         {{- end }}
         {{- if .Values.redis.envFrom }}
         envFrom:
@@ -532,6 +549,14 @@ spec:
         - name: SENTINEL_ID_{{ $i }}
           value: {{ printf "%s\n%s\nindex: %d" (include "redis-ha.name" $) ($.Release.Name) $i | sha256sum | trunc 40 }}
 {{- end }}
+        - name: MAX_STALE_MASTER_FAILURES
+          value: {{ .Values.splitBrainDetection.maxStaleMasterFailures | quote }}
+        - name: MASTERLESS_CONFIRMATIONS
+          value: {{ .Values.splitBrainDetection.masterlessConfirmations | quote }}
+        - name: MASTERLESS_CONFIRM_INTERVAL
+          value: {{ .Values.splitBrainDetection.masterlessConfirmInterval | quote }}
+        - name: PROMOTE_SCAN_ATTEMPTS
+          value: {{ .Values.splitBrainDetection.promoteScanAttempts | quote }}
 {{- if .Values.auth }}
         - name: AUTH
           valueFrom:

@@ -187,6 +187,11 @@ The following table lists the configurable parameters of the Redis chart and the
 | `serviceLabels` | Custom labels for redis service | object | `{}` |
 | `splitBrainDetection.interval` | Interval between redis sentinel and server split brain checks (in seconds) | int | `60` |
 | `splitBrainDetection.livenessProbe` | Liveness probe for the split-brain-fix container. Rendered as-is, so any Kubernetes probe fields are accepted | object | `{"exec":{"command":["cat","/readonly-config/redis.conf"]},"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
+| `splitBrainDetection.masterlessConfirmInterval` | Seconds between the masterless confirmation checks | int | `5` |
+| `splitBrainDetection.masterlessConfirmations` | Consecutive checks that must find no master before the split-brain-fix container promotes a member | int | `5` |
+| `splitBrainDetection.masterlessWaitRounds` | Rounds of 10s the init container of pod 0 waits for a master to appear before it promotes itself, when no reachable member has a higher replication offset | int | `12` |
+| `splitBrainDetection.maxStaleMasterFailures` | Consecutive checks that the master named by sentinel has not held the master role before it is healed | int | `3` |
+| `splitBrainDetection.promoteScanAttempts` | Scans for a promotable member before the split-brain-fix container gives up, when none answers | int | `6` |
 | `splitBrainDetection.readinessProbe` | Readiness probe for the split-brain-fix container. Rendered as-is, so any Kubernetes probe fields are accepted | object | `{"exec":{"command":["sh","-c","test -d /proc/1"]},"failureThreshold":5,"initialDelaySeconds":30,"periodSeconds":15,"successThreshold":1,"timeoutSeconds":15}` |
 | `splitBrainDetection.resources` | splitBrainDetection resources | object | `{}` |
 | `splitBrainDetection.retryInterval` |  | int | `10` |
@@ -225,7 +230,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `sentinel.customConfig` | Allows for custom sentinel.conf files to be applied. If this is used then `sentinel.config` is ignored | string | `""` |
 | `sentinel.existingSecret` | An existing secret containing a key defined by `sentinel.authKey` that configures `requirepass` in the conf parameters (Requires `sentinel.auth: enabled`, cannot be used in conjunction with `.Values.sentinel.password`) | string | `""` |
 | `sentinel.extraVolumeMounts` | additional volumeMounts for Sentinel container | list | `[]` |
-| `sentinel.lifecycle` | Container Lifecycle Hooks for sentinel container. Ref: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/ | object | `{}` |
+| `sentinel.lifecycle` | Container Lifecycle Hooks for sentinel container. The default preStop hook keeps sentinel up until the local redis is no longer master; overriding `lifecycle` replaces it. A terminating replica takes up to ~12s longer. Ref: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/ | object | see values.yaml |
 | `sentinel.livenessProbe.enabled` |  | bool | `true` |
 | `sentinel.livenessProbe.failureThreshold` | Failure threshold for liveness probe | int | `5` |
 | `sentinel.livenessProbe.initialDelaySeconds` | Initial delay in seconds for liveness probe | int | `30` |

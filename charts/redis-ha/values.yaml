@@ -693,9 +693,14 @@ sentinel:
   #  limits:
   #    memory: 200Mi
 
-  # -- Container Lifecycle Hooks for sentinel container.
+  # -- Container Lifecycle Hooks for sentinel container. The default preStop hook keeps sentinel up until the local
+  # redis is no longer master; overriding `lifecycle` replaces it. A terminating replica takes up to ~12s longer.
   # Ref: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/
-  lifecycle: {}
+  # @default -- see values.yaml
+  lifecycle:
+    preStop:
+      exec:
+        command: ["/bin/sh", "/health/sentinel_prestop.sh"]
 
   # -- additional volumeMounts for Sentinel container
   extraVolumeMounts: []
@@ -1141,6 +1146,17 @@ splitBrainDetection:
   # -- Interval between redis sentinel and server split brain checks (in seconds)
   interval: 60
   retryInterval: 10
+  # -- Rounds of 10s the init container of pod 0 waits for a master to appear before it promotes itself, when no
+  # reachable member has a higher replication offset
+  masterlessWaitRounds: 12
+  # -- Consecutive checks that must find no master before the split-brain-fix container promotes a member
+  masterlessConfirmations: 5
+  # -- Seconds between the masterless confirmation checks
+  masterlessConfirmInterval: 5
+  # -- Scans for a promotable member before the split-brain-fix container gives up, when none answers
+  promoteScanAttempts: 6
+  # -- Consecutive checks that the master named by sentinel has not held the master role before it is healed
+  maxStaleMasterFailures: 3
   # -- splitBrainDetection resources
   resources: {}
   # -- Liveness probe for the split-brain-fix container. Rendered as-is, so any Kubernetes probe fields are accepted
