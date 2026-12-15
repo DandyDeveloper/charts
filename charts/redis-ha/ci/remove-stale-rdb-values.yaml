@@ -1,0 +1,4 @@
+---
+## Exercise the init container that removes stray temp-*.rdb files
+restore:
+  removeStaleTemporaryFiles: true
