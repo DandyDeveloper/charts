@@ -321,6 +321,10 @@ The following table lists the configurable parameters of the Redis chart and the
 | `haproxy.readOnly.enabled` | Enable if you want a dedicated port in haproxy for redis-slaves | bool | `false` |
 | `haproxy.readOnly.port` | Port for the read-only redis-slaves | int | `6380` |
 | `haproxy.replicas` | Number of HAProxy instances | int | `3` |
+| `haproxy.resolvers.clusterDomain` | Cluster DNS domain; `server` names become fully qualified because HAProxy does not apply search domains at runtime | string | `"cluster.local"` |
+| `haproxy.resolvers.enabled` | Emit a `resolvers` section (nameservers read from the pod's resolv.conf) and use it on the `server` lines | bool | `false` |
+| `haproxy.resolvers.holdValid` | How long a valid DNS answer is kept before re-resolving | string | `"10s"` |
+| `haproxy.resolvers.preferFamily` | Address family preferred when a name returns both A and AAAA records (`ipv4` or `ipv6`) | string | `"ipv4"` |
 | `haproxy.resources` | HAProxy resources | object | `{}` |
 | `haproxy.securityContext` | Security context to be added to the HAProxy deployment. | object | `{"fsGroup":99,"runAsNonRoot":true,"runAsUser":99}` |
 | `haproxy.service.annotations` | HAProxy service annotations | string | `nil` |

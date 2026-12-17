@@ -986,6 +986,23 @@
 
 {{- end }}
 
+{{- define "redis-ha.haproxy.announceHost" -}}
+{{- $root := index . 0 -}}
+{{- $i := index . 1 -}}
+{{- $name := printf "%s-announce-%d" (include "redis-ha.fullname" $root) (int $i) -}}
+{{- if $root.Values.haproxy.resolvers.enabled -}}
+{{ $name }}.{{ $root.Release.Namespace }}.svc.{{ $root.Values.haproxy.resolvers.clusterDomain }}
+{{- else if $root.Values.sentinel.resolveHostnames -}}
+{{ $name }}.{{ $root.Release.Namespace }}.svc
+{{- else -}}
+{{ $name }}
+{{- end -}}
+{{- end }}
+
+{{- define "redis-ha.haproxy.serverResolve" -}}
+{{- if .Values.haproxy.resolvers.enabled }} resolvers kubedns resolve-prefer {{ .Values.haproxy.resolvers.preferFamily }} init-addr libc,none{{ end -}}
+{{- end }}
+
 {{- define "config-haproxy.cfg" }}
 {{- if .Values.haproxy.customConfig }}
 {{ tpl .Values.haproxy.customConfig . | indent 4 }}
@@ -994,6 +1011,18 @@
     # Global configuration
 {{ tpl .Values.haproxy.globalConfig . | indent 4 }}
 {{- end }}
+    {{- if .Values.haproxy.resolvers.enabled }}
+    resolvers kubedns
+      parse-resolv-conf
+      resolve_retries 3
+      timeout resolve 1s
+      timeout retry 1s
+      hold valid {{ .Values.haproxy.resolvers.holdValid }}
+      hold nx 5s
+      hold timeout 5s
+      hold other 5s
+      accepted_payload_size 8192
+    {{ end }}
     defaults REDIS
       mode tcp
       timeout connect {{ .Values.haproxy.timeout.connect }}
@@ -1031,11 +1060,7 @@
       tcp-check expect string REPLACE_ANNOUNCE{{ $i }}
       tcp-check send QUIT\r\n
       {{- range $i := until $replicas }}
-      {{- if $.Values.sentinel.resolveHostnames }}
-      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}.{{ $.Release.Namespace }}.svc:26379 check inter {{ $root.Values.haproxy.checkInterval }}
-      {{- else }}
-      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}:26379 check inter {{ $root.Values.haproxy.checkInterval }}
-      {{- end }}
+      server R{{ $i }} {{ include "redis-ha.haproxy.announceHost" (list $root $i) }}:26379 check inter {{ $root.Values.haproxy.checkInterval }}{{ include "redis-ha.haproxy.serverResolve" $root }}
       {{- end }}
     {{- end }}
 
@@ -1075,11 +1100,7 @@
       tcp-check expect string +OK
       {{- range $i := until $replicas }}
       use-server R{{ $i }} if { srv_is_up(R{{ $i }}) } { nbsrv(check_if_redis_is_master_{{ $i }}) ge 2 }
-      {{- if $.Values.sentinel.resolveHostnames }}
-      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}.{{ $.Release.Namespace }}.svc:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1{{ with $root.Values.haproxy.backendMaxConn }} maxconn {{ . }}{{ end }}
-      {{- else }}
-      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1{{ with $root.Values.haproxy.backendMaxConn }} maxconn {{ . }}{{ end }}
-      {{- end }}
+      server R{{ $i }} {{ include "redis-ha.haproxy.announceHost" (list $root $i) }}:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1{{ with $root.Values.haproxy.backendMaxConn }} maxconn {{ . }}{{ end }}{{ include "redis-ha.haproxy.serverResolve" $root }}
       {{- end }}
     {{- if .Values.haproxy.readOnly.enabled }}
     backend bk_redis_slave
@@ -1101,11 +1122,7 @@
       tcp-check send QUIT\r\n
       tcp-check expect string +OK
       {{- range $i := until $replicas }}
-      {{- if $.Values.sentinel.resolveHostnames }}
-      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}.{{ $.Release.Namespace }}.svc:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1{{ with $root.Values.haproxy.backendMaxConn }} maxconn {{ . }}{{ end }}
-      {{- else }}
-      server R{{ $i }} {{ $fullName }}-announce-{{ $i }}:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1{{ with $root.Values.haproxy.backendMaxConn }} maxconn {{ . }}{{ end }}
-      {{- end }}
+      server R{{ $i }} {{ include "redis-ha.haproxy.announceHost" (list $root $i) }}:{{ $root.Values.redis.port }} check inter {{ $root.Values.haproxy.checkInterval }} fall {{ $root.Values.haproxy.checkFall }} rise 1{{ with $root.Values.haproxy.backendMaxConn }} maxconn {{ . }}{{ end }}{{ include "redis-ha.haproxy.serverResolve" $root }}
       {{- end }}
     {{- end }}
     {{- if .Values.haproxy.metrics.enabled }}
