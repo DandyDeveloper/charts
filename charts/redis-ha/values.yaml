@@ -311,6 +311,9 @@ haproxy:
   # -- Additional affinities to add to the haproxy pods.
   additionalAffinities: {}
 
+  # -- Node labels for haproxy pod assignment. Falls back to the top-level `nodeSelector` when empty.
+  nodeSelector: {}
+
   # -- Override all other affinity settings for the haproxy pods with a string.
   affinity: |
 

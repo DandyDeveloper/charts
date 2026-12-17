@@ -1,0 +1,4 @@
+haproxy:
+  enabled: true
+  nodeSelector:
+    core-services: "true"
