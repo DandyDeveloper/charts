@@ -1,0 +1,5 @@
+## Render the HAProxy resolvers section and FQDN server lines
+haproxy:
+  enabled: true
+  resolvers:
+    enabled: true
