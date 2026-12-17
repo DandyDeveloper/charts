@@ -61,7 +61,7 @@ spec:
       securityContext: {{- include "compatibility.renderSecurityContext" (dict "secContext" .Values.haproxy.securityContext "context" $) | nindent 8 }}
       automountServiceAccountToken: {{ .Values.haproxy.serviceAccount.automountToken }}
       nodeSelector:
-{{ toYaml .Values.nodeSelector | indent 8 }}
+{{ toYaml (default .Values.nodeSelector .Values.haproxy.nodeSelector) | indent 8 }}
       tolerations:
 {{ toYaml .Values.tolerations | indent 8 }}
       affinity:

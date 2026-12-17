@@ -313,6 +313,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `haproxy.networkPolicy.enabled` | whether NetworkPolicy for Haproxy should be created | bool | `false` |
 | `haproxy.networkPolicy.ingressRules` | user defined ingress rules that Haproxy should permit into. uses the format defined in https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors | list | `[]` |
 | `haproxy.networkPolicy.labels` | Labels for Haproxy NetworkPolicy | object | `{}` |
+| `haproxy.nodeSelector` | Node labels for haproxy pod assignment. Falls back to the top-level `nodeSelector` when empty. | object | `{}` |
 | `haproxy.podAnnotations` | Annotations to be added to the HAProxy deployment pods | object | `{}` |
 | `haproxy.podDisruptionBudget` | Pod Disruption Budget ref: https://kubernetes.io/docs/tasks/run-application/configure-pdb/ | object | `{}` |
 | `haproxy.priorityClassName` | Kubernetes priorityClass name for the haproxy pod | string | `""` |

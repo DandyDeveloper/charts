@@ -1,0 +1,5 @@
+## Selector must match the CI cluster's nodes, or the haproxy pods never schedule.
+haproxy:
+  enabled: true
+  nodeSelector:
+    kubernetes.io/os: linux
