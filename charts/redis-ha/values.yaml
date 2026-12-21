@@ -289,6 +289,18 @@ haproxy:
   # -- haproxy.cfg `check fall` setting
   checkFall: 1
 
+  ## Runtime DNS re-resolution of the Redis/Sentinel announce Services. Without it HAProxy resolves
+  ## the `server` names once at startup, so recreated announce Services need a haproxy restart.
+  resolvers:
+    # -- Emit a `resolvers` section (nameservers read from the pod's resolv.conf) and use it on the `server` lines
+    enabled: false
+    # -- Cluster DNS domain; `server` names become fully qualified because HAProxy does not apply search domains at runtime
+    clusterDomain: cluster.local
+    # -- Address family preferred when a name returns both A and AAAA records (`ipv4` or `ipv6`)
+    preferFamily: ipv4
+    # -- How long a valid DNS answer is kept before re-resolving
+    holdValid: 10s
+
   # -- Security context to be added to the HAProxy deployment.
   securityContext:
     runAsUser: 99
