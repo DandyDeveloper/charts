@@ -1,0 +1,19 @@
+## Runs the chart on the Valkey image with Valkey-only config, auth and the exporter.
+image:
+  repository: valkey/valkey
+  tag: 8.1.13-alpine
+
+auth: true
+redisPassword: "ci-test-password"
+
+redis:
+  config:
+    dual-channel-replication-enabled: "yes"
+    io-threads: 2
+
+sentinel:
+  auth: true
+  password: "ci-sentinel-password"
+
+exporter:
+  enabled: true

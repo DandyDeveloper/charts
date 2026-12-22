@@ -10,6 +10,7 @@ global:
 ## -- Image information for Redis HA
 ## ref: http://kubernetes.io/docs/user-guide/compute-resources/
 ##
+# Redis-compatible images such as valkey/valkey also work; see "Running Valkey" in the README.
 image:
   # -- Redis image repository
   repository: public.ecr.aws/docker/library/redis

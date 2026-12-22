@@ -3,11 +3,12 @@ name: redis-ha
 home: https://redis.io/
 keywords:
 - redis
+- valkey
 - keyvalue
 - database
-version: 4.52.0
+version: 4.53.0
 appVersion: 8.12.2
-description: This Helm chart provides a highly available Redis implementation with a master/slave configuration and uses Sentinel sidecars for failover management
+description: This Helm chart provides a highly available Redis (or Valkey) implementation with a master/slave configuration and uses Sentinel sidecars for failover management
 icon: https://img.icons8.com/external-tal-revivo-shadow-tal-revivo/24/external-redis-an-in-memory-data-structure-project-implementing-a-distributed-logo-shadow-tal-revivo.png
 maintainers:
   - email: aaron.layfield@gmail.com
@@ -15,4 +16,5 @@ maintainers:
 sources:
   - https://redis.io/download
   - https://github.com/DandyDeveloper/charts/blob/master/charts/redis-ha
+  - https://valkey.io/download
   - https://github.com/oliver006/redis_exporter
