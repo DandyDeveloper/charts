@@ -123,6 +123,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `priorityClassName` | Kubernetes priorityClass name for the redis-ha-server pod | string | `""` |
 | `rbac.create` | Create and use RBAC resources | bool | `true` |
 | `redis.annotations` | Annotations for the redis statefulset | object | `{}` |
+| `redis.availabilityZone.enabled` | Set the Valkey 8+ `availability-zone` directive per pod from its `topology.kubernetes.io/zone` pod label so zone-aware clients can prefer in-zone replicas. Requires a cluster that exposes the node zone as a pod label (verified on Kubernetes 1.35) and a Valkey image; Redis rejects the directive. | bool | `false` |
 | `redis.authClients` | It is possible to disable client side certificates authentication when "authClients" is set to "no" | string | `""` |
 | `redis.config` | Any valid redis config options in this section will be applied to each server, For multi-value configs use list instead of string (for example loadmodule) (see below) | object | see values.yaml |
 | `redis.config.maxmemory` | Max memory to use for each redis instance. Default is unlimited. | string | `"0"` |
@@ -449,6 +450,29 @@ Sentinel options supported must be in the the `sentinel <option> <master-group-n
 ```
 
 If more control is needed from either the redis or sentinel config then an entire config can be defined under `redis.customConfig` or `sentinel.customConfig`. Please note that these values will override any configuration options under their respective section. For example, if you define `sentinel.customConfig` then the `sentinel.config` is ignored.
+
+## Running Valkey
+
+[Valkey](https://valkey.io/) is Redis-compatible and its official image ships `redis-server`, `redis-sentinel` and `redis-cli` as symlinks to the `valkey-*` binaries, so this chart runs it unchanged. Point the image at Valkey:
+
+```yml
+image:
+  repository: valkey/valkey
+  tag: 8.1.13-alpine
+```
+
+See [ci/valkey-values.yaml](ci/valkey-values.yaml) for a tested example. Valkey-only options (`dual-channel-replication-enabled`, `io-threads`, ...) go under `redis.config` like any other directive; the `slave*` directives the chart writes are accepted by Valkey as aliases of `replica*`.
+
+Valkey-specific tuning:
+
+- `dual-channel-replication-enabled: "yes"` (off by default) streams the full sync over a separate channel, which lowers memory pressure on the primary while a replaced replica catches up.
+- `io-threads` only helps when the container's CPU request covers the thread count.
+- `redis.availabilityZone.enabled: true` sets `availability-zone` per pod from the `topology.kubernetes.io/zone` pod label, for zone-aware clients such as valkey-glide. It needs a cluster that exposes the zone as a pod label; without one the setting is skipped.
+
+Notes when moving an existing release to Valkey:
+
+- Valkey cannot load RDB/AOF data written by Redis OSS newer than 7.2. A dump from the default Redis 8.x image fails with `Can't handle RDB format version 14`. This also applies to `restore.s3`, `restore.ssh` and `restore.redis.source`. Migrate Redis 7.4+ data into a fresh release with a logical tool such as RedisShake.
+- Clients, the `redis_exporter` sidecar and Sentinel-aware libraries need no changes.
 
 ## Host Kernel Settings
 

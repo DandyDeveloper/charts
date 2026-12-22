@@ -175,6 +175,12 @@ spec:
 {{- end }}
         - name: MASTERLESS_WAIT_ROUNDS
           value: {{ .Values.splitBrainDetection.masterlessWaitRounds | quote }}
+{{- if .Values.redis.availabilityZone.enabled }}
+        - name: POD_ZONE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['topology.kubernetes.io/zone']
+{{- end }}
 {{- if .Values.auth }}
         - name: AUTH
           valueFrom:
