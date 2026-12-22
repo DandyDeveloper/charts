@@ -90,7 +90,7 @@ The following table lists the configurable parameters of the Valkey chart and th
 | `hostPath.path` | Use this path on the host for data storage. path is evaluated as template so placeholders are replaced | string | `""` |
 | `image.pullPolicy` | Valkey image pull policy | string | `"IfNotPresent"` |
 | `image.repository` | Valkey image repository | string | `"valkey/valkey"` |
-| `image.tag` | Valkey image tag | string | `"8.1.8-alpine"` |
+| `image.tag` | Valkey image tag | string | `"8.1.13-alpine"` |
 | `imagePullSecrets` | Reference to one or more secrets to be used when pulling redis images | list | `[]` |
 | `init.resources` | Extra init resources | object | `{}` |
 | `labels` | Custom labels for the redis pod | object | `{}` |
@@ -367,7 +367,7 @@ Specify each parameter using the `--set key=value[,key=value]` argument to `helm
 $ helm repo add dandydev https://dandydeveloper.github.io/charts
 $ helm install \
   --set image=valkey/valkey \
-  --set tag=8.1.8-alpine \
+  --set tag=8.1.13-alpine \
     dandydev/valkey-ha
 ```
 

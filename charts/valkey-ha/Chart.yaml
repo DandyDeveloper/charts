@@ -7,7 +7,7 @@ keywords:
 - keyvalue
 - database
 version: 1.0.0
-appVersion: 8.1.8
+appVersion: 8.1.13
 description: This Helm chart provides a highly available Valkey implementation (a drop-in replacement for Redis) with a master/slave configuration and uses Sentinel sidecars for failover management
 icon: https://raw.githubusercontent.com/valkey-io/valkey-io.github.io/main/static/img/Valkey-logo-white-bg.svg
 maintainers:
@@ -23,7 +23,7 @@ annotations:
   artifacthub.io/license: BSD-3-Clause
   artifacthub.io/images: |
     - name: valkey
-      image: valkey/valkey:8.1.8-alpine
+      image: valkey/valkey:8.1.13-alpine
     - name: redis-exporter
       image: quay.io/oliver006/redis_exporter:v1.80.2
     - name: haproxy

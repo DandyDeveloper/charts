@@ -15,7 +15,7 @@ global:
 ## `redis.config.loadmodule` (a list), e.g.:
 ##   image:
 ##     repository: valkey/valkey-bundle
-##     tag: 8.1.8
+##     tag: 8.1.13
 ##   redis:
 ##     config:
 ##       loadmodule:
@@ -24,7 +24,7 @@ image:
   # -- Valkey image repository
   repository: valkey/valkey
   # -- Valkey image tag
-  tag: 8.1.8-alpine
+  tag: 8.1.13-alpine
   # -- Valkey image pull policy
   pullPolicy: IfNotPresent
 
