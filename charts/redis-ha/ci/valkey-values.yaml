@@ -7,6 +7,8 @@ auth: true
 redisPassword: "ci-test-password"
 
 redis:
+  availabilityZone:
+    enabled: true
   config:
     dual-channel-replication-enabled: "yes"
     io-threads: 2

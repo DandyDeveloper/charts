@@ -484,6 +484,15 @@
     fi
     {{- end }}
 
+    {{- if .Values.redis.availabilityZone.enabled }}
+    if [ "${POD_ZONE:-}" ]; then
+        echo "Setting availability-zone to '${POD_ZONE}'.."
+        echo "availability-zone \"${POD_ZONE}\"" >> "${REDIS_CONF}"
+    else
+        echo "No topology.kubernetes.io/zone pod label found, skipping availability-zone"
+    fi
+    {{- end }}
+
     if [ "${AUTH:-}" ]; then
         echo "Setting redis auth values.."
         ESCAPED_AUTH=$(echo "${AUTH}" | sed -e 's/[\/&]/\\&/g');

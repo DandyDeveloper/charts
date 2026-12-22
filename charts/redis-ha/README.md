@@ -123,6 +123,7 @@ The following table lists the configurable parameters of the Redis chart and the
 | `priorityClassName` | Kubernetes priorityClass name for the redis-ha-server pod | string | `""` |
 | `rbac.create` | Create and use RBAC resources | bool | `true` |
 | `redis.annotations` | Annotations for the redis statefulset | object | `{}` |
+| `redis.availabilityZone.enabled` | Set the Valkey 8+ `availability-zone` directive per pod from its `topology.kubernetes.io/zone` pod label so zone-aware clients can prefer in-zone replicas. Requires a cluster that exposes the node zone as a pod label (verified on Kubernetes 1.35) and a Valkey image; Redis rejects the directive. | bool | `false` |
 | `redis.authClients` | It is possible to disable client side certificates authentication when "authClients" is set to "no" | string | `""` |
 | `redis.config` | Any valid redis config options in this section will be applied to each server, For multi-value configs use list instead of string (for example loadmodule) (see below) | object | see values.yaml |
 | `redis.config.maxmemory` | Max memory to use for each redis instance. Default is unlimited. | string | `"0"` |
@@ -461,6 +462,12 @@ image:
 ```
 
 See [ci/valkey-values.yaml](ci/valkey-values.yaml) for a tested example. Valkey-only options (`dual-channel-replication-enabled`, `io-threads`, ...) go under `redis.config` like any other directive; the `slave*` directives the chart writes are accepted by Valkey as aliases of `replica*`.
+
+Valkey-specific tuning:
+
+- `dual-channel-replication-enabled: "yes"` (off by default) streams the full sync over a separate channel, which lowers memory pressure on the primary while a replaced replica catches up.
+- `io-threads` only helps when the container's CPU request covers the thread count.
+- `redis.availabilityZone.enabled: true` sets `availability-zone` per pod from the `topology.kubernetes.io/zone` pod label, for zone-aware clients such as valkey-glide. It needs a cluster that exposes the zone as a pod label; without one the setting is skipped.
 
 Notes when moving an existing release to Valkey:
 
